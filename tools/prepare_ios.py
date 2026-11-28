@@ -12,4 +12,9 @@ if key not in text:
     entry = f"\t<key>{key}</key>\n\t<string>نستخدم بصمة الوجه لتسجيل دخولك بسرعة وأمان.</string>\n"
     text = text.replace("</dict>\n</plist>", entry + "</dict>\n</plist>", 1)
     plist.write_text(text, encoding="utf-8")
+name = "Mizan"
+import re
+text = plist.read_text(encoding="utf-8")
+text = re.sub(r"(<key>CFBundleDisplayName</key>\s*<string>)[^<]*(</string>)", r"\g<1>" + name + r"\g<2>", text)
+plist.write_text(text, encoding="utf-8")
 print("تمت إضافة", key)

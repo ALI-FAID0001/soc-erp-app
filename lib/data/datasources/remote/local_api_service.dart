@@ -1,0 +1,271 @@
+import "dart:convert";
+import "dart:math";
+import "package:crypto/crypto.dart";
+
+import "../../../core/security/secure_storage_service.dart";
+import "../../../domain/attendance/attendance_calculator.dart";
+import "../../../domain/attendance/attendance_data.dart";
+import "../../models/calendar_notification_models.dart";
+import "../../models/employee_model.dart";
+import "../../models/salary_model.dart";
+import "api_service.dart";
+import "mock_api_service.dart";
+
+/// خدمة تعمل على الهاتف نفسه بدون سيرفر:
+/// - حسابات حقيقية تُنشأ بالتسجيل وتُحفظ مشفّرة في التخزين الآمن (كلمة المرور مجزّأة بملح).
+/// - الراتب يُحسب من الملف الشخصي وأيام الحضور المحفوظة بحسب دليل المعدلات.
+/// - حساب التجربة 1001 / 123456 يبقى بيانات تجريبية جاهزة.
+class LocalApiService implements ApiService {
+  LocalApiService() : _demo = MockApiService();
+
+  final MockApiService _demo;
+  static const _calc = AttendanceCalculator();
+
+  bool _isDemo(String id) => id.trim() == MockApiService.demoEmployeeId;
+
+  // ---------- التخزين ----------
+  String _key(String id) => "acct_${id.trim()}";
+
+  Future<Map<String, dynamic>?> _load(String id) async {
+    final raw = await SecureStorageService.readValue(_key(id));
+    if (raw == null) return null;
+    return jsonDecode(raw) as Map<String, dynamic>;
+  }
+
+  Future<void> _save(String id, Map<String, dynamic> acct) =>
+      SecureStorageService.writeValue(_key(id), jsonEncode(acct));
+
+  static String _hash(String salt, String password) {
+    var digest = sha256.convert(utf8.encode("$salt:$password")).bytes;
+    for (var i = 0; i < 5000; i++) {
+      digest = sha256.convert([...digest, ...utf8.encode(salt)]).bytes;
+    }
+    return base64UrlEncode(digest);
+  }
+
+  static String _newSalt() {
+    final r = Random.secure();
+    return base64UrlEncode(List<int>.generate(16, (_) => r.nextInt(256)));
+  }
+
+  Future<Map<String, dynamic>> _require(String id) async {
+    final acct = await _load(id);
+    if (acct == null) throw Exception("404 account not found");
+    return acct;
+  }
+
+  EmployeeModel _profileOf(Map<String, dynamic> acct) => EmployeeModel.fromJson(acct["profile"] as Map<String, dynamic>);
+
+  // ---------- المصادقة ----------
+  @override
+  Future<String> login(String employeeId, String password) async {
+    if (_isDemo(employeeId)) return _demo.login(employeeId, password);
+    final acct = await _load(employeeId);
+    if (acct == null) throw Exception("401 Unauthorized: unknown account");
+    final ok = _hash(acct["salt"] as String, password) == acct["hash"];
+    if (!ok) throw Exception("401 Unauthorized: invalid credentials");
+    return "local_${DateTime.now().millisecondsSinceEpoch}";
+  }
+
+  @override
+  Future<void> register(EmployeeModel profile, String password) async {
+    final id = profile.employeeId.trim();
+    if (_isDemo(id) || await _load(id) != null) throw Exception("409 account exists");
+    final salt = _newSalt();
+    await _save(id, {
+      "salt": salt,
+      "hash": _hash(salt, password),
+      "profile": profile.toJson(),
+      "version": DateTime.now().millisecondsSinceEpoch,
+      "months": <String, dynamic>{},
+    });
+  }
+
+  @override
+  Future<void> changePassword({required String employeeId, required String currentPassword, required String newPassword}) async {
+    if (_isDemo(employeeId)) return _demo.changePassword(employeeId: employeeId, currentPassword: currentPassword, newPassword: newPassword);
+    final acct = await _require(employeeId);
+    if (_hash(acct["salt"] as String, currentPassword) != acct["hash"]) throw Exception("401 Unauthorized: wrong current password");
+    final salt = _newSalt();
+    acct["salt"] = salt;
+    acct["hash"] = _hash(salt, newPassword);
+    await _save(employeeId, acct);
+  }
+
+  // ---------- الملف الشخصي ----------
+  @override
+  Future<EmployeeModel> fetchEmployeeProfile(String employeeId) async {
+    if (_isDemo(employeeId)) return _demo.fetchEmployeeProfile(employeeId);
+    return _profileOf(await _require(employeeId));
+  }
+
+  @override
+  Future<void> updateProfile(EmployeeModel profile) async {
+    if (_isDemo(profile.employeeId)) return;
+    final acct = await _require(profile.employeeId);
+    acct["profile"] = profile.toJson();
+    acct["version"] = DateTime.now().millisecondsSinceEpoch;
+    await _save(profile.employeeId, acct);
+  }
+
+  // ---------- الحضور ----------
+  String _monthKey(int month, int year) => "$year-${month.toString().padLeft(2, "0")}";
+
+  @override
+  Future<AttendanceData?> fetchAttendance(String employeeId, {required int month, required int year}) async {
+    if (_isDemo(employeeId)) return null;
+    final acct = await _require(employeeId);
+    final raw = (acct["months"] as Map<String, dynamic>)[_monthKey(month, year)];
+    if (raw == null) return null;
+    return AttendanceData.fromJson(raw as Map<String, dynamic>);
+  }
+
+  @override
+  Future<void> saveAttendance(String employeeId, {required int month, required int year, required AttendanceData data}) async {
+    if (_isDemo(employeeId)) return;
+    final acct = await _require(employeeId);
+    (acct["months"] as Map<String, dynamic>)[_monthKey(month, year)] = data.toJson();
+    acct["version"] = DateTime.now().millisecondsSinceEpoch;
+    await _save(employeeId, acct);
+  }
+
+  // ---------- الراتب ----------
+  @override
+  Future<String> getPayrollVersion(String employeeId) async {
+    if (_isDemo(employeeId)) return _demo.getPayrollVersion(employeeId);
+    final acct = await _require(employeeId);
+    return "local-${acct["version"]}";
+  }
+
+  static double _yearsOfService(DateTime join, DateTime at) => at.difference(join).inDays / 365.25;
+
+  SalaryModel _compute(EmployeeModel p, String version, int month, int year, AttendanceData data) {
+    final input = AttendanceInput(
+      year: year,
+      month: month,
+      site: p.siteType == "port" ? SiteType.port : SiteType.field,
+      entries: data.entries,
+      holidays: data.holidays,
+      ramadanDays: data.ramadanDays,
+      enable150: data.enable150,
+      enable200: data.enable200,
+      defaultExtraHours: p.isDaily ? 2 : 0,
+      basicSalary: p.basicSalary,
+      productivityBonus: p.productivityBonus,
+      excellenceAllowance: p.excellenceAllowance,
+      yearsOfService: _yearsOfService(p.joinDate, DateTime(year, month, 28)),
+      marital: _marital(p.maritalStatus),
+      dailyAreaOverride: p.areaAllowance,
+    );
+    final r = _calc.calculate(input);
+    final pay = r.pay;
+    final s = r.summary;
+
+    final earnings = <EarningItemModel>[
+      EarningItemModel(labelAr: "الراتب الأساسي", labelEn: "Basic Salary", amount: p.basicSalary),
+      if (p.productivityBonus > 0) EarningItemModel(labelAr: "الحافز الإنتاجي", labelEn: "Productivity Bonus", amount: p.productivityBonus),
+      if (p.excellenceAllowance > 0) EarningItemModel(labelAr: "علاوة التميز", labelEn: "Excellence Allowance", amount: p.excellenceAllowance),
+      EarningItemModel(labelAr: "علاوة المنطقة (${s.totalDays} يوم)", labelEn: "Area Allowance (${s.totalDays} days)", amount: pay.areaTotal),
+      if (pay.value150 > 0) EarningItemModel(labelAr: "ساعات 150% (${pay.hours150Total.toStringAsFixed(0)} ساعة)", labelEn: "150% hours (${pay.hours150Total.toStringAsFixed(0)} h)", amount: pay.value150),
+      if (pay.value200 > 0) EarningItemModel(labelAr: "ساعات 200% (${s.hours200} ساعة)", labelEn: "200% hours (${s.hours200} h)", amount: pay.value200),
+    ];
+    final tax = pay.tax1 + pay.tax2;
+    final deductions = <DeductionItemModel>[
+      DeductionItemModel(labelAr: "التأمينات الاجتماعية", labelEn: "Social Security", percentage: AttendanceCalculator.ssRate, amount: pay.socialSecurity),
+      DeductionItemModel(labelAr: "التضامن الاجتماعي", labelEn: "Solidarity Fund", percentage: AttendanceCalculator.solidarityRate, amount: pay.solidarity),
+      if (tax > 0) DeductionItemModel(labelAr: "ضريبة الدخل", labelEn: "Income Tax", percentage: null, amount: tax),
+    ];
+    final totalDeductions = pay.socialSecurity + pay.solidarity + tax;
+    return SalaryModel(
+      employeeId: p.employeeId,
+      payrollVersion: version,
+      month: month,
+      year: year,
+      basicSalary: p.basicSalary,
+      areaAllowance: pay.areaTotal,
+      otherAllowances: pay.totalAdditions - p.basicSalary - pay.areaTotal,
+      totalEarnings: pay.totalAdditions,
+      totalDeductions: totalDeductions,
+      netSalary: pay.net,
+      earnings: earnings,
+      deductions: deductions,
+    );
+  }
+
+  static MaritalStatus _marital(String v) => MaritalStatus.values.firstWhere((m) => m.name == v, orElse: () => MaritalStatus.single);
+
+  @override
+  Future<SalaryModel> fetchSalaryDetails(String employeeId, {required int month, required int year}) async {
+    if (_isDemo(employeeId)) return _demo.fetchSalaryDetails(employeeId, month: month, year: year);
+    final acct = await _require(employeeId);
+    final raw = (acct["months"] as Map<String, dynamic>)[_monthKey(month, year)];
+    final data = raw == null ? AttendanceData() : AttendanceData.fromJson(raw as Map<String, dynamic>);
+    return _compute(_profileOf(acct), "local-${acct["version"]}", month, year, data);
+  }
+
+  @override
+  Future<List<SalaryModel>> fetchSalaryHistory(String employeeId, {int limitMonths = 12}) async {
+    if (_isDemo(employeeId)) return _demo.fetchSalaryHistory(employeeId, limitMonths: limitMonths);
+    final acct = await _require(employeeId);
+    final profile = _profileOf(acct);
+    final months = acct["months"] as Map<String, dynamic>;
+    final now = DateTime.now();
+    final result = <SalaryModel>[];
+    for (var i = 0; i < limitMonths; i++) {
+      final d = DateTime(now.year, now.month - i, 1);
+      final raw = months[_monthKey(d.month, d.year)];
+      // الأشهر التي لم تُدخل فيها أيام لا تظهر في السجل، عدا الشهر الحالي.
+      if (raw == null && i != 0) continue;
+      final data = raw == null ? AttendanceData() : AttendanceData.fromJson(raw as Map<String, dynamic>);
+      result.add(_compute(profile, "local-${acct["version"]}", d.month, d.year, data));
+    }
+    return result;
+  }
+
+  // ---------- التقويم والإشعارات ----------
+  @override
+  Future<List<CalendarDayModel>> fetchCalendar(String employeeId, {required int month, required int year}) async {
+    if (_isDemo(employeeId)) return _demo.fetchCalendar(employeeId, month: month, year: year);
+    final data = await fetchAttendance(employeeId, month: month, year: year) ?? AttendanceData();
+    final n = DateTime(year, month + 1, 0).day;
+    return [
+      for (var d = 1; d <= n; d++)
+        CalendarDayModel(gregorianDate: DateTime(year, month, d), hijriDate: "", dayType: _dayType(data, d)),
+    ];
+  }
+
+  CalendarDayType _dayType(AttendanceData data, int day) {
+    final code = data.entries[day]?.code ?? DayCode.none;
+    switch (code) {
+      case DayCode.d:
+      case DayCode.n:
+      case DayCode.w:
+      case DayCode.dnSwap:
+      case DayCode.tStar:
+        return CalendarDayType.shift;
+      case DayCode.t:
+        return CalendarDayType.tDay;
+      case DayCode.c:
+      case DayCode.v:
+        return CalendarDayType.leave;
+      case DayCode.none:
+        return data.holidays.contains(day) ? CalendarDayType.holiday : CalendarDayType.normal;
+    }
+  }
+
+  @override
+  Future<List<NotificationModel>> fetchNotifications(String employeeId) async {
+    if (_isDemo(employeeId)) return _demo.fetchNotifications(employeeId);
+    final now = DateTime.now();
+    return [
+      NotificationModel(
+        titleAr: "مرحباً بك في ميزان",
+        titleEn: "Welcome to Mizan",
+        bodyAr: "تم إنشاء حسابك. أدخل أيام حضورك من شاشة الحضور والغياب ليُحسب راتبك.",
+        bodyEn: "Your account is ready. Enter your attendance days to calculate your salary.",
+        category: "general",
+        createdAt: now,
+      ),
+    ];
+  }
+}

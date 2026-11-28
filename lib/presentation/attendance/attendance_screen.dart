@@ -1,28 +1,37 @@
 import "package:flutter/material.dart";
+import "package:flutter_riverpod/flutter_riverpod.dart";
+import "package:go_router/go_router.dart";
 
 import "../../core/constants/app_colors.dart";
+import "../../core/router/app_router.dart";
+import "../../data/models/employee_model.dart";
 import "../../domain/attendance/attendance_calculator.dart";
+import "../../domain/attendance/attendance_data.dart";
+import "../providers/auth_provider.dart";
+import "../providers/data_providers.dart";
 
 /// شاشة حساب أيام الحضور والغياب والساعات الإضافية والراتب.
-/// الإدخالات هنا تجريبية داخل الذاكرة ولا تُحفظ في قاعدة البيانات.
-class AttendanceScreen extends StatefulWidget {
+/// بيانات الموظف تُؤخذ من ملفه الشخصي، والإدخالات تُحفظ ويُحسب منها الراتب.
+class AttendanceScreen extends ConsumerStatefulWidget {
   const AttendanceScreen({super.key});
 
   @override
-  State<AttendanceScreen> createState() => _AttendanceScreenState();
+  ConsumerState<AttendanceScreen> createState() => _AttendanceScreenState();
 }
 
-class _AttendanceScreenState extends State<AttendanceScreen> {
+class _AttendanceScreenState extends ConsumerState<AttendanceScreen> {
   static const _calc = AttendanceCalculator();
-  static const _months = [
+  static List<String> get _months => [
     "يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو",
     "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر",
   ];
 
   late int _year;
   late int _month;
-  SiteType _site = SiteType.field;
-  MaritalStatus _marital = MaritalStatus.single;
+  EmployeeModel? _profile;
+  bool _saving = false;
+  SiteType get _site => _profile?.siteType == "port" ? SiteType.port : SiteType.field;
+  MaritalStatus get _marital => MaritalStatus.values.firstWhere((m) => m.name == _profile?.maritalStatus, orElse: () => MaritalStatus.single);
   int _defaultExtra = 0; // الساعات الدائمة: 0 أو 2 أو 4
   int _ramadan = 0;
   bool _enable150 = true;
@@ -31,25 +40,64 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
   final Map<int, DayEntry> _entries = {};
   final Set<int> _holidays = {};
 
-  final _basic = TextEditingController();
-  final _productivity = TextEditingController();
-  final _excellence = TextEditingController();
-  final _years = TextEditingController(text: "0");
-
   @override
   void initState() {
     super.initState();
     final now = DateTime.now();
     _year = now.year;
     _month = now.month;
+    _init();
+  }
+
+  Future<void> _init() async {
+    final id = ref.read(authProvider).employeeId;
+    if (id == null) return;
+    final e = await ref.read(appDatabaseProvider).getEmployee(id);
+    if (e != null && mounted) {
+      setState(() {
+        _profile = EmployeeModel(
+          employeeId: e.employeeId,
+          nationalId: e.nationalId,
+          fullNameAr: e.fullNameAr,
+          fullNameEn: e.fullNameEn,
+          jobTitle: e.jobTitle,
+          department: e.department,
+          system: e.system == "daily" ? "daily" : "shift",
+          siteType: e.siteType,
+          maritalStatus: e.maritalStatus,
+          joinDate: e.joinDate,
+          basicSalary: e.basicSalary,
+          productivityBonus: e.productivityBonus,
+          areaAllowance: e.areaAllowance,
+          excellenceAllowance: e.excellenceAllowance,
+          annualLeaveDays: e.annualLeaveDays,
+        );
+        if (_profile!.isDaily) _defaultExtra = 2;
+      });
+    }
+    await _loadMonth();
+  }
+
+  Future<void> _loadMonth() async {
+    final id = ref.read(authProvider).employeeId;
+    if (id == null) return;
+    final data = await ref.read(apiServiceProvider).fetchAttendance(id, month: _month, year: _year);
+    if (!mounted) return;
+    setState(() {
+      _entries
+        ..clear()
+        ..addAll(data?.entries ?? {});
+      _holidays
+        ..clear()
+        ..addAll(data?.holidays ?? {});
+      _ramadan = data?.ramadanDays ?? 0;
+      _enable150 = data?.enable150 ?? true;
+      _enable200 = data?.enable200 ?? true;
+    });
   }
 
   @override
   void dispose() {
-    _basic.dispose();
-    _productivity.dispose();
-    _excellence.dispose();
-    _years.dispose();
     super.dispose();
   }
 
@@ -63,6 +111,7 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
       _entries.clear();
       _holidays.clear();
     });
+    _loadMonth();
   }
 
   AttendanceInput _input() => AttendanceInput(
@@ -75,23 +124,36 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
         defaultExtraHours: _defaultExtra,
         enable150: _enable150,
         enable200: _enable200,
-        basicSalary: _num(_basic),
-        productivityBonus: _num(_productivity),
-        excellenceAllowance: _num(_excellence),
-        yearsOfService: _num(_years),
+        basicSalary: _profile?.basicSalary ?? 0,
+        productivityBonus: _profile?.productivityBonus ?? 0,
+        excellenceAllowance: _profile?.excellenceAllowance ?? 0,
+        yearsOfService: _profile == null ? 0 : DateTime(_year, _month, 28).difference(_profile!.joinDate).inDays / 365.25,
         marital: _marital,
+        dailyAreaOverride: _profile?.areaAllowance,
       );
 
   /// حفظ: تعبئة الأيام غير المدخلة بالرمز C (إجازة حقلية).
-  void _saveFillC() {
+  Future<void> _saveFillC() async {
+    final id = ref.read(authProvider).employeeId;
+    if (id == null) return;
     final n = DateTime(_year, _month + 1, 0).day;
     setState(() {
+      _saving = true;
       for (var d = 1; d <= n; d++) {
         final e = _entries[d];
         if (e == null || e.code == DayCode.none) _entries[d] = const DayEntry(DayCode.c);
       }
     });
-    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("تمت تعبئة الأيام غير المدخلة بالرمز C")));
+    await ref.read(apiServiceProvider).saveAttendance(
+          id,
+          month: _month,
+          year: _year,
+          data: AttendanceData(entries: Map.of(_entries), holidays: Set.of(_holidays), ramadanDays: _ramadan, enable150: _enable150, enable200: _enable200),
+        );
+    ref.invalidate(syncStateProvider);
+    if (!mounted) return;
+    setState(() => _saving = false);
+    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("تم الحفظ وتحديث الراتب")));
   }
 
   Future<void> _editDay(int day) async {
@@ -179,7 +241,10 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
     final p = result.pay;
 
     return Scaffold(
-      appBar: AppBar(title: const Text("حساب الحضور والغياب")),
+      appBar: AppBar(
+        title: const Text("حساب الحضور والغياب"),
+        actions: [IconButton(tooltip: "دليل المعدلات", icon: const Icon(Icons.menu_book_outlined), onPressed: () => context.push(AppRoutes.ratesGuide))],
+      ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
         children: [
@@ -194,44 +259,21 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
               ],
             ),
             const SizedBox(height: 6),
-            SegmentedButton<SiteType>(
-              segments: const [
-                ButtonSegment(value: SiteType.field, label: Text("حقول برية")),
-                ButtonSegment(value: SiteType.port, label: Text("موانئ بحرية")),
-              ],
-              selected: {_site},
-              onSelectionChanged: (v) => setState(() => _site = v.first),
+            Text(
+              _profile == null
+                  ? "..."
+                  : "${_profile!.fullNameAr} · ${_profile!.siteType == "port" ? "موانئ بحرية" : "حقول برية"} · ${_profile!.isDaily ? "يومي" : "وردية"}",
+              textAlign: TextAlign.center,
+              style: TextStyle(color: AppColors.textSecondary, fontSize: 12.5),
             ),
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                Expanded(child: _field(_years, "سنوات الخدمة")),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: DropdownButtonFormField<MaritalStatus>(
-                    value: _marital,
-                    decoration: const InputDecoration(labelText: "الحالة الاجتماعية"),
-                    isExpanded: true,
-                    items: const [
-                      DropdownMenuItem(value: MaritalStatus.single, child: Text("أعزب")),
-                      DropdownMenuItem(value: MaritalStatus.marriedNoDependents, child: Text("متزوج لا يعول")),
-                      DropdownMenuItem(value: MaritalStatus.marriedWithDependents, child: Text("متزوج يعول")),
-                    ],
-                    onChanged: (v) => setState(() => _marital = v ?? _marital),
-                  ),
-                ),
-              ],
+            const SizedBox(height: 6),
+            Center(
+              child: TextButton.icon(
+                onPressed: () => context.push(AppRoutes.editProfile).then((_) => _init()),
+                icon: const Icon(Icons.edit_outlined, size: 18),
+                label: const Text("تعديل بيانات الراتب من الملف الشخصي"),
+              ),
             ),
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                Expanded(child: _field(_basic, "المرتب الأساسي")),
-                const SizedBox(width: 10),
-                Expanded(child: _field(_productivity, "الحافز الإنتاجي")),
-              ],
-            ),
-            const SizedBox(height: 12),
-            _field(_excellence, "علاوة التميز"),
           ]),
           const SizedBox(height: 12),
           _card(children: [
@@ -288,7 +330,7 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
             const SizedBox(height: 12),
             Row(
               children: [
-                Expanded(child: FilledButton.icon(onPressed: _saveFillC, icon: const Icon(Icons.save_outlined), label: const Text("حفظ وتعبئة الفارغ بـ C"))),
+                Expanded(child: FilledButton.icon(onPressed: _saving ? null : _saveFillC, icon: const Icon(Icons.save_outlined), label: const Text("حفظ وتعبئة الفارغ بـ C"))),
                 const SizedBox(width: 8),
                 OutlinedButton(onPressed: () => setState(() { _entries.clear(); _holidays.clear(); }), child: const Text("مسح")),
               ],

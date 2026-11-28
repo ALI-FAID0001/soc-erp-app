@@ -1,4 +1,6 @@
 import "package:flutter/material.dart";
+import "../../core/constants/app_brand.dart";
+import "../../core/i18n/app_locale.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:go_router/go_router.dart";
 
@@ -94,13 +96,18 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
               children: [
                 const SirteLogo3D(size: 210),
                 const SizedBox(height: 48),
-                const Text(
-                  "شركة سرت للنفط",
-                  style: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.w700, fontSize: 22),
+                Text(
+                  AppLocale.pick(AppBrand.nameAr, AppBrand.nameEn),
+                  style: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.w900, fontSize: 34, letterSpacing: 1),
                 ),
-                const SizedBox(height: 6),
-                const Text(
-                  "لإنتاج وتصنيع النفط والغاز\nنظام المرتبات والموارد البشرية",
+                const SizedBox(height: 4),
+                Text(
+                  AppLocale.pick(AppBrand.taglineAr, AppBrand.taglineEn),
+                  style: const TextStyle(color: AppColors.accentCyan, fontSize: 14, fontWeight: FontWeight.w600),
+                ),
+                const SizedBox(height: 10),
+                Text(
+                  "شركة سرت لإنتاج وتصنيع النفط والغاز".t,
                   textAlign: TextAlign.center,
                   style: TextStyle(color: AppColors.textSecondary, fontSize: 13, height: 1.7),
                 ),

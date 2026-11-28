@@ -18,14 +18,29 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase() : super(_openEncryptedConnection());
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
         onCreate: (Migrator m) async {
           await m.createAll();
         },
-        onUpgrade: (Migrator m, int from, int to) async {},
+        onUpgrade: (Migrator m, int from, int to) async {
+          if (from < 2) {
+            await m.addColumn(employees, employees.jobTitle);
+            await m.addColumn(employees, employees.siteType);
+            await m.addColumn(employees, employees.maritalStatus);
+            await m.addColumn(employees, employees.basicSalary);
+            await m.addColumn(employees, employees.productivityBonus);
+            await m.addColumn(employees, employees.areaAllowance);
+            await m.addColumn(employees, employees.excellenceAllowance);
+            await m.addColumn(employees, employees.annualLeaveDays);
+            await customStatement("CREATE INDEX IF NOT EXISTS idx_salary_employee_period ON salary_records (employee_id, year, month)");
+            await customStatement("CREATE INDEX IF NOT EXISTS idx_earning_salary ON earning_items (salary_record_id)");
+            await customStatement("CREATE INDEX IF NOT EXISTS idx_deduction_salary ON deduction_items (salary_record_id)");
+            await customStatement("CREATE INDEX IF NOT EXISTS idx_notification_created ON notification_items (created_at)");
+          }
+        },
       );
 
   Future<SalaryRecord?> getSalaryForMonth(String employeeId, int month, int year) {

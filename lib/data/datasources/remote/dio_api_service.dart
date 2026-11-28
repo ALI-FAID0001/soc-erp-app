@@ -3,6 +3,7 @@ import "../../../core/security/secure_storage_service.dart";
 import "../../models/employee_model.dart";
 import "../../models/salary_model.dart";
 import "../../models/calendar_notification_models.dart";
+import "../../../domain/attendance/attendance_data.dart";
 import "api_service.dart";
 
 class DioApiService implements ApiService {
@@ -80,5 +81,28 @@ class DioApiService implements ApiService {
   Future<List<NotificationModel>> fetchNotifications(String employeeId) async {
     final response = await _dio.get("/notifications/$employeeId");
     return (response.data as List).map((e) => NotificationModel.fromJson(e as Map<String, dynamic>)).toList();
+  }
+
+  @override
+  Future<void> register(EmployeeModel profile, String password) async {
+    await _dio.post("/auth/register", data: {...profile.toJson(), "password": password});
+  }
+
+  @override
+  Future<void> updateProfile(EmployeeModel profile) async {
+    await _dio.put("/employees/${profile.employeeId}", data: profile.toJson());
+  }
+
+  @override
+  Future<AttendanceData?> fetchAttendance(String employeeId, {required int month, required int year}) async {
+    final response = await _dio.get("/attendance/$employeeId", queryParameters: {"month": month, "year": year});
+    final data = response.data;
+    if (data == null) return null;
+    return AttendanceData.fromJson(data as Map<String, dynamic>);
+  }
+
+  @override
+  Future<void> saveAttendance(String employeeId, {required int month, required int year, required AttendanceData data}) async {
+    await _dio.put("/attendance/$employeeId", queryParameters: {"month": month, "year": year}, data: data.toJson());
   }
 }

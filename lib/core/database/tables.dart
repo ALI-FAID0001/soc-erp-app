@@ -12,6 +12,14 @@ class Employees extends Table {
   DateTimeColumn get joinDate => dateTime()();
   TextColumn get photoUrl => text().nullable()();
   DateTimeColumn get lastSyncedAt => dateTime()();
+  TextColumn get jobTitle => text().withDefault(const Constant(""))();
+  TextColumn get siteType => text().withDefault(const Constant("field"))();
+  TextColumn get maritalStatus => text().withDefault(const Constant("single"))();
+  RealColumn get basicSalary => real().withDefault(const Constant(0))();
+  RealColumn get productivityBonus => real().withDefault(const Constant(0))();
+  RealColumn get areaAllowance => real().withDefault(const Constant(0))();
+  RealColumn get excellenceAllowance => real().withDefault(const Constant(0))();
+  RealColumn get annualLeaveDays => real().withDefault(const Constant(0))();
 
   @override
   List<Set<Column>> get uniqueKeys => [

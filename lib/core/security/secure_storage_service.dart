@@ -49,6 +49,17 @@ class SecureStorageService {
     return value != "false";
   }
 
+  static Future<String?> readValue(String key) async {
+    try {
+      return await _storage.read(key: key);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  static Future<void> writeValue(String key, String value) => _storage.write(key: key, value: value);
+  static Future<void> deleteValue(String key) => _storage.delete(key: key);
+
   static Future<void> clearSession() async {
     await _storage.delete(key: _kToken);
     await _storage.delete(key: _kEmployeeId);

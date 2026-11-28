@@ -2,7 +2,10 @@ import "package:flutter/material.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 
 import "../../core/constants/app_colors.dart";
+import "package:go_router/go_router.dart";
 import "../../core/database/app_database.dart";
+import "../../core/i18n/app_locale.dart";
+import "../../core/router/app_router.dart";
 import "../providers/auth_provider.dart";
 import "../providers/data_providers.dart";
 
@@ -31,6 +34,7 @@ class ProfileScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         title: const Text("الملف الشخصي"),
+        actions: [IconButton(tooltip: "تعديل", icon: const Icon(Icons.edit_outlined), onPressed: () => context.push(AppRoutes.editProfile).then((_) => ref.invalidate(syncStateProvider)))],
       ),
       body: FutureBuilder<_ProfilePageData?>(
         future: _loadData(ref),
@@ -57,8 +61,8 @@ class ProfileScreen extends ConsumerWidget {
                     children: [
                       const CircleAvatar(radius: 36, backgroundColor: AppColors.surfaceLight, child: Icon(Icons.person, size: 40, color: AppColors.textSecondary)),
                       const SizedBox(height: 12),
-                      Text(employee.fullNameAr, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
-                      Text(employee.fullNameEn, style: const TextStyle(fontSize: 13, color: AppColors.textSecondary)),
+                      Text(AppLocale.pick(employee.fullNameAr, employee.fullNameEn), style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+                      Text(AppLocale.isEnglish ? employee.fullNameAr : employee.fullNameEn, style: const TextStyle(fontSize: 13, color: AppColors.textSecondary)),
                       const SizedBox(height: 10),
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
@@ -74,9 +78,23 @@ class ProfileScreen extends ConsumerWidget {
                 titleAr: "معلومات الوظيفة",
                 rows: [
                   _InfoRow(labelAr: "الرقم الوطني", labelEn: "National ID", value: _maskNationalId(employee.nationalId)),
+                  _InfoRow(labelAr: "المسمى الوظيفي", labelEn: "Job Title", value: employee.jobTitle.isEmpty ? "—" : employee.jobTitle),
                   _InfoRow(labelAr: "القسم", labelEn: "Department", value: employee.department),
-                  _InfoRow(labelAr: "النظام", labelEn: "System", value: employee.system),
+                  _InfoRow(labelAr: "نظام العمل", labelEn: "Work System", value: employee.system == "daily" ? "يومي (Daily)" : "وردية (Shift)"),
+                  _InfoRow(labelAr: "موقع العمل", labelEn: "Work Site", value: employee.siteType == "port" ? "موانئ بحرية" : "حقول برية"),
+                  _InfoRow(labelAr: "الحالة الاجتماعية", labelEn: "Marital Status", value: _marital(employee.maritalStatus)),
                   _InfoRow(labelAr: "تاريخ الانضمام", labelEn: "Join Date", value: _formatDate(employee.joinDate)),
+                ],
+              ),
+              const SizedBox(height: 16),
+              _InfoSectionCard(
+                titleAr: "البيانات الأساسية",
+                rows: [
+                  _InfoRow(labelAr: "الراتب الأساسي", labelEn: "Basic Salary", value: "${employee.basicSalary.toStringAsFixed(3)} د.ل"),
+                  _InfoRow(labelAr: "بدل الإنتاج", labelEn: "Production Allowance", value: "${employee.productivityBonus.toStringAsFixed(3)} د.ل"),
+                  _InfoRow(labelAr: "بدل المنطقة اليومي", labelEn: "Daily Area Allowance", value: employee.areaAllowance > 0 ? "${employee.areaAllowance.toStringAsFixed(0)} د.ل" : "تلقائي"),
+                  _InfoRow(labelAr: "علاوة التميز", labelEn: "Excellence Allowance", value: "${employee.excellenceAllowance.toStringAsFixed(3)} د.ل"),
+                  _InfoRow(labelAr: "أيام الإجازة السنوية", labelEn: "Annual Leave Days", value: employee.annualLeaveDays.toStringAsFixed(0)),
                 ],
               ),
               const SizedBox(height: 16),
@@ -96,6 +114,17 @@ class ProfileScreen extends ConsumerWidget {
         },
       ),
     );
+  }
+
+  String _marital(String v) {
+    switch (v) {
+      case "marriedNoDependents":
+        return "متزوج لا يعول";
+      case "marriedWithDependents":
+        return "متزوج يعول";
+      default:
+        return "أعزب";
+    }
   }
 
   String _maskNationalId(String id) {
@@ -136,7 +165,7 @@ class _InfoRow extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(labelAr, style: const TextStyle(fontSize: 13)), if (labelEn.isNotEmpty) Text(labelEn, style: const TextStyle(fontSize: 12.5, color: AppColors.textMuted))]),
+          Text(labelAr, style: const TextStyle(fontSize: 13)),
           Text(value, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
         ],
       ),

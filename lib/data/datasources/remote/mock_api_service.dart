@@ -1,11 +1,13 @@
 import "../../models/employee_model.dart";
 import "../../models/salary_model.dart";
 import "../../models/calendar_notification_models.dart";
+import "../../../domain/attendance/attendance_data.dart";
 import "api_service.dart";
 
 /// بيانات تجريبية بالكامل — لا تتصل بأي سيرفر.
 /// بيانات الدخول: رقم الموظف 1001 / كلمة المرور 123456
 class MockApiService implements ApiService {
+  // ملاحظة: خدمة التجربة تُستخدم فقط كبيانات الحساب التجريبي داخل LocalApiService.
   static const demoEmployeeId = "1001";
   static const demoPassword = "123456";
 
@@ -36,9 +38,15 @@ class MockApiService implements ApiService {
       nationalId: "119900000842",
       fullNameAr: "محمد أحمد",
       fullNameEn: "Mohamed Ahmed",
+      jobTitle: "مشغّل أول",
       department: "عمليات",
-      system: "ورديات / حقل",
+      system: "shift",
+      siteType: "field",
+      maritalStatus: "marriedWithDependents",
       joinDate: DateTime(2020, 5, 15),
+      basicSalary: 3515,
+      areaAllowance: 0,
+      annualLeaveDays: 14,
     );
   }
 
@@ -150,4 +158,16 @@ class MockApiService implements ApiService {
       ),
     ];
   }
+
+  @override
+  Future<void> register(EmployeeModel profile, String password) async {}
+
+  @override
+  Future<void> updateProfile(EmployeeModel profile) async {}
+
+  @override
+  Future<AttendanceData?> fetchAttendance(String employeeId, {required int month, required int year}) async => null;
+
+  @override
+  Future<void> saveAttendance(String employeeId, {required int month, required int year, required AttendanceData data}) async {}
 }

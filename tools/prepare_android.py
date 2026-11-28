@@ -18,7 +18,7 @@ permissions = [
 ]
 lines = "".join(f'    <uses-permission android:name="{p}"/>\n' for p in permissions if p not in text)
 text = re.sub(r"(\n)([ \t]*)<application", lambda m: "\n" + lines + m.group(2) + "<application", text, count=1)
-text = re.sub(r'android:label="[^"]*"', 'android:label="S.O.C ERP"', text, count=1)
+text = re.sub(r'android:label="[^"]*"', 'android:label="ميزان"', text, count=1)
 manifest.write_text(text, encoding="utf-8")
 
 # 2) الحد الأدنى لإصدار أندرويد (التخزين الآمن والبصمة تحتاج 23)

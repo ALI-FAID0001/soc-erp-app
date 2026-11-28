@@ -3,7 +3,7 @@ import "../../core/database/app_database.dart";
 import "../../core/security/biometric_service.dart";
 import "../../data/datasources/remote/api_service.dart";
 import "../../data/datasources/remote/dio_api_service.dart";
-import "../../data/datasources/remote/mock_api_service.dart";
+import "../../data/datasources/remote/local_api_service.dart";
 import "../../data/repositories/salary_repository.dart";
 import "../../data/repositories/calendar_notification_repositories.dart";
 import "../../domain/usecases/sync_payroll_usecase.dart";
@@ -21,7 +21,7 @@ final appDatabaseProvider = Provider<AppDatabase>((ref) {
 const bool _useMockData = bool.fromEnvironment("USE_MOCK_DATA", defaultValue: true);
 
 final apiServiceProvider = Provider<ApiService>((ref) {
-  return _useMockData ? MockApiService() : DioApiService.create();
+  return _useMockData ? LocalApiService() : DioApiService.create();
 });
 
 final balanceHiddenProvider = StateProvider<bool>((ref) => false);

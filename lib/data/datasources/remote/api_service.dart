@@ -1,6 +1,7 @@
 import "../../models/employee_model.dart";
 import "../../models/salary_model.dart";
 import "../../models/calendar_notification_models.dart";
+import "../../../domain/attendance/attendance_data.dart";
 
 abstract class ApiService {
   Future<String> login(String employeeId, String password);
@@ -10,6 +11,15 @@ abstract class ApiService {
     required String currentPassword,
     required String newPassword,
   });
+
+  /// إنشاء حساب جديد ببياناته الكاملة.
+  Future<void> register(EmployeeModel profile, String password);
+
+  Future<void> updateProfile(EmployeeModel profile);
+
+  Future<AttendanceData?> fetchAttendance(String employeeId, {required int month, required int year});
+
+  Future<void> saveAttendance(String employeeId, {required int month, required int year, required AttendanceData data});
 
   Future<EmployeeModel> fetchEmployeeProfile(String employeeId);
 

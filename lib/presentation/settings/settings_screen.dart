@@ -1,6 +1,6 @@
 import "package:flutter/material.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
-import "package:easy_localization/easy_localization.dart";
+import "../../core/prefs/app_prefs.dart";
 import "package:go_router/go_router.dart";
 
 import "../../core/constants/app_colors.dart";
@@ -57,8 +57,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     setState(() => _notificationsEnabled = value);
   }
 
-  Future<void> _changeLanguage(Locale locale) async {
-    await context.setLocale(locale);
+  Future<void> _changeLanguage(String code) async {
+    await ref.read(langProvider.notifier).set(code);
   }
 
   Future<void> _showChangePasswordDialog() async {
@@ -151,7 +151,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       context: context,
       builder: (context) => AlertDialog(
         title: const Text("تسجيل الخروج"),
-        content: const Text("سيتم مسح جميع البيانات المحفوظة محليًا على هذا الجهاز. هل أنت متأكد من رغبتك في تسجيل الخروج؟"),
+        content: const Text("سيتم تسجيل خروجك من هذا الجهاز، وستحتاج إلى كلمة المرور للدخول مجددًا. هل تريد المتابعة؟"),
         actions: [
           TextButton(onPressed: () => Navigator.pop(context, false), child: const Text("إلغاء")),
           FilledButton(style: FilledButton.styleFrom(backgroundColor: AppColors.dangerRedDark), onPressed: () => Navigator.pop(context, true), child: const Text("تسجيل الخروج")),
@@ -168,6 +168,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final dark = ref.watch(darkModeProvider);
+    final lang = ref.watch(langProvider);
     return Scaffold(
       appBar: AppBar(
         title: const Text("الإعدادات"),
@@ -185,16 +187,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       trailing: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          _ChoiceChipButton(label: "Dark", selected: true, onTap: () {}),
+                          _ChoiceChipButton(label: "داكن", selected: dark, onTap: () => ref.read(darkModeProvider.notifier).set(true)),
                           const SizedBox(width: 6),
-                          _ChoiceChipButton(
-                            label: "Light",
-                            selected: false,
-                            disabled: true,
-                            onTap: () {
-                              ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("الوضع الفاتح قريبًا")));
-                            },
-                          ),
+                          _ChoiceChipButton(label: "فاتح", selected: !dark, onTap: () => ref.read(darkModeProvider.notifier).set(false)),
                         ],
                       ),
                     ),
@@ -209,16 +204,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       trailing: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          _ChoiceChipButton(label: "AR", selected: true, onTap: () => _changeLanguage(const Locale("ar"))),
+                          _ChoiceChipButton(label: "العربية", selected: lang == "ar", onTap: () => _changeLanguage("ar")),
                           const SizedBox(width: 6),
-                          _ChoiceChipButton(
-                            label: "EN",
-                            selected: false,
-                            disabled: true,
-                            onTap: () {
-                              ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("النسخة الإنجليزية قريبًا")));
-                            },
-                          ),
+                          _ChoiceChipButton(label: "English", selected: lang == "en", onTap: () => _changeLanguage("en")),
                         ],
                       ),
                     ),
@@ -246,10 +234,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 const SizedBox(height: 16),
                 _SectionCard(
                   titleAr: "حول التطبيق",
-                  children: const [
-                    _RowTile(titleAr: "الإصدار", trailing: Text("1.0.0")),
-                    Divider(height: 1),
-                    _RowTile(titleAr: "جميع الحقوق محفوظة لشركة سرت © 2024 S.O.C", trailing: SizedBox.shrink()),
+                  children: [
+                    _RowTile(titleAr: "دليل المعدلات", trailing: Icon(Icons.chevron_left, color: AppColors.textMuted), onTap: () => context.push(AppRoutes.ratesGuide)),
+                    const Divider(height: 1),
+                    _RowTile(titleAr: "تعديل الملف الشخصي", trailing: Icon(Icons.chevron_left, color: AppColors.textMuted), onTap: () => context.push(AppRoutes.editProfile)),
+                    const Divider(height: 1),
+                    const _RowTile(titleAr: "الإصدار", trailing: Text("2.0.0")),
+                    const Divider(height: 1),
+                    const _RowTile(titleAr: "جميع الحقوق محفوظة لشركة سرت © 2024 S.O.C", trailing: SizedBox.shrink()),
                   ],
                 ),
                 const SizedBox(height: 24),

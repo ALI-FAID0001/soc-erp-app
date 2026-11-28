@@ -106,6 +106,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
   String _messageForFailure(LoginFailureReason reason) {
     switch (reason) {
+      case LoginFailureReason.accountExists:
+        return "رقم الموظف مسجّل مسبقًا";
       case LoginFailureReason.invalidCredentials:
         return "رقم الموظف أو كلمة المرور غير صحيحة";
       case LoginFailureReason.noInternetConnection:
@@ -195,6 +197,14 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
                           : const Text("تسجيل الدخول"),
                     ),
+                  ),
+                  const SizedBox(height: 10),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text("ليس لديك حساب؟", style: TextStyle(color: AppColors.textSecondary, fontSize: 13.5)),
+                      TextButton(onPressed: () => context.push(AppRoutes.register), child: const Text("إنشاء حساب جديد")),
+                    ],
                   ),
                   if (_biometricAvailable) ...[
                     const SizedBox(height: 22),

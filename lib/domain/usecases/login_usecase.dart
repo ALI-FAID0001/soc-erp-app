@@ -6,7 +6,7 @@ import "../../core/security/biometric_service.dart";
 import "../../data/datasources/remote/api_service.dart";
 import "../../data/models/employee_model.dart";
 
-enum LoginFailureReason { invalidCredentials, noInternetConnection, serverError, biometricNotAvailable, biometricFailed, noSavedSession }
+enum LoginFailureReason { accountExists, invalidCredentials, noInternetConnection, serverError, biometricNotAvailable, biometricFailed, noSavedSession }
 
 class LoginResult {
   final bool success;
@@ -48,6 +48,11 @@ class LoginUseCase {
 
   Future<void> _cacheEmployeeProfile(String employeeId) async {
     final EmployeeModel profile = await _api.fetchEmployeeProfile(employeeId);
+    await cacheProfile(profile);
+  }
+
+  /// يحفظ الملف الشخصي في القاعدة المحلية (بعد الدخول أو بعد التعديل).
+  Future<void> cacheProfile(EmployeeModel profile) async {
     final companion = EmployeesCompanion.insert(
       employeeId: profile.employeeId,
       nationalId: Value(profile.nationalId),
@@ -57,11 +62,36 @@ class LoginUseCase {
       system: profile.system,
       joinDate: profile.joinDate,
       lastSyncedAt: DateTime.now(),
+      jobTitle: Value(profile.jobTitle),
+      siteType: Value(profile.siteType),
+      maritalStatus: Value(profile.maritalStatus),
+      basicSalary: Value(profile.basicSalary),
+      productivityBonus: Value(profile.productivityBonus),
+      areaAllowance: Value(profile.areaAllowance),
+      excellenceAllowance: Value(profile.excellenceAllowance),
+      annualLeaveDays: Value(profile.annualLeaveDays),
     );
     await _db.into(_db.employees).insert(
           companion,
           onConflict: DoUpdate((old) => companion, target: [_db.employees.employeeId]),
         );
+  }
+
+  /// إنشاء حساب جديد ثم تسجيل الدخول به مباشرة.
+  Future<LoginResult> register({required EmployeeModel profile, required String password}) async {
+    try {
+      await _api.register(profile, password);
+    } on Exception catch (e) {
+      if (e.toString().contains("409")) return LoginResult.failure(LoginFailureReason.accountExists);
+      return LoginResult.failure(LoginFailureReason.serverError);
+    }
+    return loginWithPassword(employeeId: profile.employeeId, password: password);
+  }
+
+  /// تعديل الملف الشخصي وتحديثه في الخدمة والقاعدة المحلية.
+  Future<void> updateProfile(EmployeeModel profile) async {
+    await _api.updateProfile(profile);
+    await cacheProfile(profile);
   }
 
   Future<LoginResult> loginWithBiometrics() async {

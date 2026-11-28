@@ -1,5 +1,5 @@
 name: soc_erp_app
-description: "S.O.C ERP System - نظام إدارة الموارد والرواتب لشركة سرت للنفط"
+description: "ميزان (Mizan) - تطبيق الرواتب والموارد البشرية لموظفي شركة سرت للنفط"
 publish_to: "none"
 version: 1.0.0+1
 
@@ -26,7 +26,9 @@ dependencies:
 
   local_auth: ^2.3.0
 
-  easy_localization: ^3.0.7
+  flutter_localizations:
+    sdk: flutter
+  crypto: ^3.0.3
 
   hijri: ^3.0.0
   table_calendar: ^3.1.2
@@ -46,11 +48,20 @@ dev_dependencies:
     sdk: flutter
   flutter_lints: ^4.0.0
 
+  flutter_launcher_icons: ^0.14.1
   build_runner: ^2.4.12
   drift_dev: ^2.20.2
 
 flutter:
   uses-material-design: true
   assets:
-    - assets/translations/
+    - assets/guide/
     - assets/fonts/
+
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: "assets/icon/app_icon.png"
+  remove_alpha_ios: true
+  adaptive_icon_background: "#0B1B52"
+  adaptive_icon_foreground: "assets/icon/app_icon_fg.png"

@@ -87,6 +87,7 @@ class AttendanceInput {
     this.excellenceAllowance = 0,
     this.yearsOfService = 0,
     this.marital = MaritalStatus.single,
+    this.dailyAreaOverride,
   })  : holidays = holidays ?? <int>{};
 
   final int year;
@@ -107,6 +108,9 @@ class AttendanceInput {
   final double excellenceAllowance;
   final double yearsOfService;
   final MaritalStatus marital;
+
+  /// بدل المنطقة اليومي إن حدده الموظف؛ وإلا يُحسب من الموقع وسنوات الخدمة.
+  final double? dailyAreaOverride;
 }
 
 class AttendanceSummary {
@@ -354,7 +358,7 @@ class AttendanceCalculator {
 
   /// الحساب المالي (الاستحقاقات والخصومات والضريبة).
   PayBreakdown pay(AttendanceInput i, AttendanceSummary s) {
-    final dailyArea = dailyAreaAllowance(i.site, i.yearsOfService);
+    final dailyArea = (i.dailyAreaOverride != null && i.dailyAreaOverride! > 0) ? i.dailyAreaOverride! : dailyAreaAllowance(i.site, i.yearsOfService);
     final fixed = i.basicSalary + i.productivityBonus + i.excellenceAllowance;
     final hourly = (fixed + dailyArea * areaDaysInRate) / monthHours;
     final h150 = hourly * 1.5;
