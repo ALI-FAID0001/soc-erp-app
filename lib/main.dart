@@ -1,3 +1,4 @@
+import "dart:ui" as ui;
 import "package:flutter/material.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:easy_localization/easy_localization.dart";
@@ -45,7 +46,7 @@ class SocErpApp extends ConsumerWidget {
       builder: (context, child) {
         return AppBackdrop(
           child: Directionality(
-            textDirection: context.locale.languageCode == "ar" ? TextDirection.rtl : TextDirection.ltr,
+            textDirection: context.locale.languageCode == "ar" ? ui.TextDirection.rtl : ui.TextDirection.ltr,
             child: child!,
           ),
         );
