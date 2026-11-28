@@ -1,0 +1,70 @@
+import "package:flutter/material.dart";
+import "package:go_router/go_router.dart";
+import "package:flutter_riverpod/flutter_riverpod.dart";
+
+import "../../presentation/auth/splash_screen.dart";
+import "../../presentation/auth/login_screen.dart";
+import "../../presentation/auth/forgot_password_screen.dart";
+import "../../presentation/dashboard/dashboard_screen.dart";
+import "../../presentation/salary/salary_details_screen.dart";
+import "../../presentation/calendar/calendar_screen.dart";
+import "../../presentation/attendance/attendance_screen.dart";
+import "../../presentation/deductions/deductions_screen.dart";
+import "../../presentation/reports/reports_screen.dart";
+import "../../presentation/profile/profile_screen.dart";
+import "../../presentation/settings/settings_screen.dart";
+import "../../presentation/notifications/notifications_screen.dart";
+import "../../presentation/providers/auth_provider.dart";
+
+class AppRoutes {
+  AppRoutes._();
+  static const splash = "/splash";
+  static const login = "/login";
+  static const forgotPassword = "/forgot-password";
+  static const dashboard = "/dashboard";
+  static const salary = "/salary";
+  static const calendar = "/calendar";
+  static const attendance = "/attendance";
+  static const deductions = "/deductions";
+  static const reports = "/reports";
+  static const profile = "/profile";
+  static const settings = "/settings";
+  static const notifications = "/notifications";
+}
+
+final appRouterProvider = Provider<GoRouter>((ref) {
+  // لا نعيد بناء الراوتر عند تغيّر حالة الدخول، بل نُبلغه فقط ليعيد تقييم التوجيه.
+  final refresh = ValueNotifier<int>(0);
+  ref.listen<AuthState>(authProvider, (previous, next) => refresh.value++);
+  ref.onDispose(refresh.dispose);
+
+  return GoRouter(
+    initialLocation: AppRoutes.splash,
+    refreshListenable: refresh,
+    debugLogDiagnostics: false,
+    redirect: (context, state) {
+      final loggingIn = state.matchedLocation == AppRoutes.login ||
+          state.matchedLocation == AppRoutes.splash ||
+          state.matchedLocation == AppRoutes.forgotPassword;
+      final isAuthenticated = ref.read(authProvider).isAuthenticated;
+      if (!isAuthenticated && !loggingIn) return AppRoutes.login;
+      if (isAuthenticated && state.matchedLocation == AppRoutes.login) return AppRoutes.dashboard;
+      return null;
+    },
+    routes: [
+      GoRoute(path: AppRoutes.splash, builder: (context, state) => const SplashScreen()),
+      GoRoute(path: AppRoutes.login, builder: (context, state) => const LoginScreen()),
+      GoRoute(path: AppRoutes.forgotPassword, builder: (context, state) => const ForgotPasswordScreen()),
+      GoRoute(path: AppRoutes.dashboard, builder: (context, state) => const DashboardScreen()),
+      GoRoute(path: AppRoutes.salary, builder: (context, state) => const SalaryDetailsScreen()),
+      GoRoute(path: AppRoutes.calendar, builder: (context, state) => const CalendarScreen()),
+      GoRoute(path: AppRoutes.attendance, builder: (context, state) => const AttendanceScreen()),
+      GoRoute(path: AppRoutes.deductions, builder: (context, state) => const DeductionsScreen()),
+      GoRoute(path: AppRoutes.reports, builder: (context, state) => const ReportsScreen()),
+      GoRoute(path: AppRoutes.profile, builder: (context, state) => const ProfileScreen()),
+      GoRoute(path: AppRoutes.settings, builder: (context, state) => const SettingsScreen()),
+      GoRoute(path: AppRoutes.notifications, builder: (context, state) => const NotificationsScreen()),
+    ],
+    errorBuilder: (context, state) => const Scaffold(body: Center(child: Text("الصفحة غير موجودة"))),
+  );
+});
