@@ -1,3 +1,4 @@
+import "../../core/i18n/app_locale.dart";
 import "package:flutter/material.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:go_router/go_router.dart";
@@ -36,7 +37,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
   Future<void> _submitPasswordLogin() async {
     if (_employeeIdController.text.trim().isEmpty || _passwordController.text.isEmpty) {
-      setState(() => _errorMessage = "الرجاء إدخال رقم الموظف وكلمة المرور");
+      setState(() => _errorMessage = "الرجاء إدخال رقم الموظف وكلمة المرور".t);
       return;
     }
 
@@ -70,11 +71,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     final enable = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text("تفعيل الدخول بالبصمة"),
-        content: const Text("هل تريد استخدام البصمة أو بصمة الوجه (Face ID) لتسجيل الدخول بسرعة في المرات القادمة؟"),
+        title: Text("تفعيل الدخول بالبصمة".t),
+        content: Text("هل تريد استخدام البصمة أو بصمة الوجه (Face ID) لتسجيل الدخول بسرعة في المرات القادمة؟".t),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text("لاحقًا")),
-          FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text("تفعيل")),
+          TextButton(onPressed: () => Navigator.pop(context, false), child: Text("لاحقًا".t)),
+          FilledButton(onPressed: () => Navigator.pop(context, true), child: Text("تفعيل".t)),
         ],
       ),
     );
@@ -107,19 +108,19 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   String _messageForFailure(LoginFailureReason reason) {
     switch (reason) {
       case LoginFailureReason.accountExists:
-        return "رقم الموظف مسجّل مسبقًا";
+        return "رقم الموظف مسجّل مسبقًا".t;
       case LoginFailureReason.invalidCredentials:
-        return "رقم الموظف أو كلمة المرور غير صحيحة";
+        return "رقم الموظف أو كلمة المرور غير صحيحة".t;
       case LoginFailureReason.noInternetConnection:
-        return "يتطلب اتصالاً بالإنترنت لتسجيل الدخول أول مرة";
+        return "يتطلب اتصالاً بالإنترنت لتسجيل الدخول أول مرة".t;
       case LoginFailureReason.serverError:
-        return "تعذّر الاتصال بالسيرفر، حاول لاحقًا";
+        return "تعذّر الاتصال بالسيرفر، حاول لاحقًا".t;
       case LoginFailureReason.biometricNotAvailable:
-        return "الدخول بالبصمة غير مفعّل على هذا الجهاز";
+        return "الدخول بالبصمة غير مفعّل على هذا الجهاز".t;
       case LoginFailureReason.biometricFailed:
-        return "تعذّر التحقق من البصمة";
+        return "تعذّر التحقق من البصمة".t;
       case LoginFailureReason.noSavedSession:
-        return "الرجاء تسجيل الدخول بكلمة المرور أولاً";
+        return "الرجاء تسجيل الدخول بكلمة المرور أولاً".t;
     }
   }
 
@@ -150,21 +151,21 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   const SizedBox(height: 12),
                   const Center(child: SirteLogo3D(size: 124, intro: false)),
                   const SizedBox(height: 28),
-                  Text("مرحبًا بعودتك", textAlign: TextAlign.center, style: Theme.of(context).textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w700)),
+                  Text("مرحبًا بعودتك".t, textAlign: TextAlign.center, style: Theme.of(context).textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w700)),
                   const SizedBox(height: 4),
-                  const Text("سجّل الدخول لعرض مرتبك", textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary, fontSize: 14)),
+                  Text("سجّل الدخول لعرض مرتبك".t, textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary, fontSize: 14)),
                   const SizedBox(height: 28),
                   TextField(
                     controller: _employeeIdController,
                     keyboardType: TextInputType.number,
-                    decoration: const InputDecoration(labelText: "رقم الموظف", prefixIcon: Icon(Icons.badge_outlined)),
+                    decoration: InputDecoration(labelText: "رقم الموظف".t, prefixIcon: Icon(Icons.badge_outlined)),
                   ),
                   const SizedBox(height: 12),
                   TextField(
                     controller: _passwordController,
                     obscureText: _obscurePassword,
                     decoration: InputDecoration(
-                      labelText: "كلمة المرور",
+                      labelText: "كلمة المرور".t,
                       prefixIcon: const Icon(Icons.lock_outline),
                       suffixIcon: IconButton(
                         icon: Icon(_obscurePassword ? Icons.visibility_off : Icons.visibility),
@@ -180,7 +181,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     alignment: AlignmentDirectional.centerEnd,
                     child: TextButton(
                       onPressed: () => context.push(AppRoutes.forgotPassword),
-                      child: const Text("نسيت كلمة المرور؟"),
+                      child: Text("نسيت كلمة المرور؟".t),
                     ),
                   ),
                   const SizedBox(height: 4),
@@ -195,15 +196,15 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       onPressed: _isLoading ? null : _submitPasswordLogin,
                       child: _isLoading
                           ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                          : const Text("تسجيل الدخول"),
+                          : Text("تسجيل الدخول".t),
                     ),
                   ),
                   const SizedBox(height: 10),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Text("ليس لديك حساب؟", style: TextStyle(color: AppColors.textSecondary, fontSize: 13.5)),
-                      TextButton(onPressed: () => context.push(AppRoutes.register), child: const Text("إنشاء حساب جديد")),
+                      Text("ليس لديك حساب؟".t, style: TextStyle(color: AppColors.textSecondary, fontSize: 13.5)),
+                      TextButton(onPressed: () => context.push(AppRoutes.register), child: Text("إنشاء حساب جديد".t)),
                     ],
                   ),
                   if (_biometricAvailable) ...[
@@ -211,7 +212,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     Row(
                       children: const [
                         Expanded(child: Divider()),
-                        Padding(padding: EdgeInsets.symmetric(horizontal: 12), child: Text("أو", style: TextStyle(color: AppColors.textMuted))),
+                        Padding(padding: EdgeInsets.symmetric(horizontal: 12), child: Text("أو".t, style: TextStyle(color: AppColors.textMuted))),
                         Expanded(child: Divider()),
                       ],
                     ),
@@ -233,15 +234,15 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       ),
                     ),
                     const SizedBox(height: 8),
-                    const Text("الدخول بالبصمة أو بصمة الوجه", textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary, fontSize: 13)),
+                    Text("الدخول بالبصمة أو بصمة الوجه".t, textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary, fontSize: 13)),
                   ],
                   const SizedBox(height: 24),
-                  const Row(
+                  Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Icon(Icons.cloud_done_outlined, size: 16, color: AppColors.textMuted),
                       SizedBox(width: 6),
-                      Text("يعمل دون اتصال بعد أول مزامنة", style: TextStyle(color: AppColors.textMuted, fontSize: 12.5)),
+                      Text("يعمل دون اتصال بعد أول مزامنة".t, style: TextStyle(color: AppColors.textMuted, fontSize: 12.5)),
                     ],
                   ),
                 ],

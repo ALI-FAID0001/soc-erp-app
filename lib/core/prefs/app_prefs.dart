@@ -1,3 +1,4 @@
+import "../../core/i18n/app_locale.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "../constants/app_colors.dart";
 import "../i18n/app_locale.dart";

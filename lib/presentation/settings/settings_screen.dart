@@ -1,3 +1,4 @@
+import "../../core/i18n/app_locale.dart";
 import "package:flutter/material.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "../../core/prefs/app_prefs.dart";
@@ -45,7 +46,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
   Future<void> _toggleBiometric(bool value) async {
     if (value) {
-      final authenticated = await ref.read(biometricServiceProvider).authenticate(reasonAr: "وثّق هويتك لتفعيل الدخول بالبصمة");
+      final authenticated = await ref.read(biometricServiceProvider).authenticate(reasonAr: "وثّق هويتك لتفعيل الدخول بالبصمة".t);
       if (!authenticated) return;
     }
     await SecureStorageService.setBiometricEnabled(value);
@@ -75,17 +76,17 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         return StatefulBuilder(
           builder: (context, setDialogState) {
             return AlertDialog(
-              title: const Text("تغيير كلمة المرور"),
+              title: Text("تغيير كلمة المرور".t),
               content: Form(
                 key: formKey,
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    TextFormField(controller: currentController, obscureText: true, decoration: const InputDecoration(labelText: "كلمة المرور الحالية"), validator: (v) => (v == null || v.isEmpty) ? "مطلوب" : null),
+                    TextFormField(controller: currentController, obscureText: true, decoration: InputDecoration(labelText: "كلمة المرور الحالية".t), validator: (v) => (v == null || v.isEmpty) ? "مطلوب".t : null),
                     const SizedBox(height: 8),
-                    TextFormField(controller: newController, obscureText: true, decoration: const InputDecoration(labelText: "كلمة المرور الجديدة"), validator: (v) => (v == null || v.length < 6) ? "6 أحرف على الأقل" : null),
+                    TextFormField(controller: newController, obscureText: true, decoration: InputDecoration(labelText: "كلمة المرور الجديدة".t), validator: (v) => (v == null || v.length < 6) ? "6 أحرف على الأقل".t : null),
                     const SizedBox(height: 8),
-                    TextFormField(controller: confirmController, obscureText: true, decoration: const InputDecoration(labelText: "تأكيد كلمة المرور الجديدة"), validator: (v) => v != newController.text ? "كلمتا المرور غير متطابقتين" : null),
+                    TextFormField(controller: confirmController, obscureText: true, decoration: InputDecoration(labelText: "تأكيد كلمة المرور الجديدة".t), validator: (v) => v != newController.text ? "كلمتا المرور غير متطابقتين".t : null),
                     if (errorText != null) ...[
                       const SizedBox(height: 8),
                       Text(errorText!, style: const TextStyle(color: AppColors.dangerRed, fontSize: 12)),
@@ -94,7 +95,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 ),
               ),
               actions: [
-                TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text("إلغاء")),
+                TextButton(onPressed: () => Navigator.pop(dialogContext), child: Text("إلغاء".t)),
                 FilledButton(
                   onPressed: isSubmitting
                       ? null
@@ -112,7 +113,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                           if (result.success) {
                             if (context.mounted) Navigator.pop(dialogContext);
                             if (mounted) {
-                              ScaffoldMessenger.of(this.context).showSnackBar(const SnackBar(content: Text("تم تغيير كلمة المرور بنجاح")));
+                              ScaffoldMessenger.of(this.context).showSnackBar(SnackBar(content: Text("تم تغيير كلمة المرور بنجاح".t)));
                             }
                           } else {
                             setDialogState(() {
@@ -123,7 +124,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         },
                   child: isSubmitting
                       ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                      : const Text("حفظ"),
+                      : Text("حفظ".t),
                 ),
               ],
             );
@@ -136,13 +137,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   String _messageForChangePasswordFailure(ChangePasswordFailure failure) {
     switch (failure) {
       case ChangePasswordFailure.wrongCurrentPassword:
-        return "كلمة المرور الحالية غير صحيحة";
+        return "كلمة المرور الحالية غير صحيحة".t;
       case ChangePasswordFailure.weakPassword:
-        return "كلمة المرور الجديدة قصيرة جدًا";
+        return "كلمة المرور الجديدة قصيرة جدًا".t;
       case ChangePasswordFailure.noConnection:
-        return "يتطلب اتصالاً بالإنترنت";
+        return "يتطلب اتصالاً بالإنترنت".t;
       case ChangePasswordFailure.serverError:
-        return "تعذّر الاتصال بالسيرفر، حاول لاحقًا";
+        return "تعذّر الاتصال بالسيرفر، حاول لاحقًا".t;
     }
   }
 
@@ -150,11 +151,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text("تسجيل الخروج"),
-        content: const Text("سيتم تسجيل خروجك من هذا الجهاز، وستحتاج إلى كلمة المرور للدخول مجددًا. هل تريد المتابعة؟"),
+        title: Text("تسجيل الخروج".t),
+        content: Text("سيتم تسجيل خروجك من هذا الجهاز، وستحتاج إلى كلمة المرور للدخول مجددًا. هل تريد المتابعة؟".t),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text("إلغاء")),
-          FilledButton(style: FilledButton.styleFrom(backgroundColor: AppColors.dangerRedDark), onPressed: () => Navigator.pop(context, true), child: const Text("تسجيل الخروج")),
+          TextButton(onPressed: () => Navigator.pop(context, false), child: Text("إلغاء".t)),
+          FilledButton(style: FilledButton.styleFrom(backgroundColor: AppColors.dangerRedDark), onPressed: () => Navigator.pop(context, true), child: Text("تسجيل الخروج".t)),
         ],
       ),
     );
@@ -172,7 +173,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final lang = ref.watch(langProvider);
     return Scaffold(
       appBar: AppBar(
-        title: const Text("الإعدادات"),
+        title: Text("الإعدادات".t),
       ),
       body: _loadingPrefs
           ? const Center(child: CircularProgressIndicator(color: AppColors.primaryBlue))
@@ -180,16 +181,16 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               padding: const EdgeInsets.all(16),
               children: [
                 _SectionCard(
-                  titleAr: "المظهر",
+                  titleAr: "المظهر".t,
                   children: [
                     _RowTile(
-                      titleAr: "الوضع",
+                      titleAr: "الوضع".t,
                       trailing: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          _ChoiceChipButton(label: "داكن", selected: dark, onTap: () => ref.read(darkModeProvider.notifier).set(true)),
+                          _ChoiceChipButton(label: "داكن".t, selected: dark, onTap: () => ref.read(darkModeProvider.notifier).set(true)),
                           const SizedBox(width: 6),
-                          _ChoiceChipButton(label: "فاتح", selected: !dark, onTap: () => ref.read(darkModeProvider.notifier).set(false)),
+                          _ChoiceChipButton(label: "فاتح".t, selected: !dark, onTap: () => ref.read(darkModeProvider.notifier).set(false)),
                         ],
                       ),
                     ),
@@ -197,14 +198,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 ),
                 const SizedBox(height: 16),
                 _SectionCard(
-                  titleAr: "اللغة",
+                  titleAr: "اللغة".t,
                   children: [
                     _RowTile(
-                      titleAr: "اللغة الحالية",
+                      titleAr: "اللغة الحالية".t,
                       trailing: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          _ChoiceChipButton(label: "العربية", selected: lang == "ar", onTap: () => _changeLanguage("ar")),
+                          _ChoiceChipButton(label: "العربية".t, selected: lang == "ar", onTap: () => _changeLanguage("ar")),
                           const SizedBox(width: 6),
                           _ChoiceChipButton(label: "English", selected: lang == "en", onTap: () => _changeLanguage("en")),
                         ],
@@ -214,34 +215,34 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 ),
                 const SizedBox(height: 16),
                 _SectionCard(
-                  titleAr: "الأمان",
+                  titleAr: "الأمان".t,
                   children: [
                     _RowTile(
-                      titleAr: _biometricSupported ? "الدخول بالبصمة / Face ID" : "البصمة غير متاحة على هذا الجهاز",
+                      titleAr: _biometricSupported ? "الدخول بالبصمة / Face ID".t : "البصمة غير متاحة على هذا الجهاز".t,
                       trailing: Switch(value: _biometricEnabled, onChanged: _biometricSupported ? _toggleBiometric : null),
                     ),
                     const Divider(height: 1),
-                    _RowTile(titleAr: "تغيير كلمة المرور", trailing: const Icon(Icons.chevron_left, color: AppColors.textMuted), onTap: _showChangePasswordDialog),
+                    _RowTile(titleAr: "تغيير كلمة المرور".t, trailing: Icon(Icons.chevron_left, color: AppColors.textMuted), onTap: _showChangePasswordDialog),
                   ],
                 ),
                 const SizedBox(height: 16),
                 _SectionCard(
-                  titleAr: "الإشعارات",
+                  titleAr: "الإشعارات".t,
                   children: [
-                    _RowTile(titleAr: "استقبال الإشعارات", trailing: Switch(value: _notificationsEnabled, onChanged: _toggleNotifications)),
+                    _RowTile(titleAr: "استقبال الإشعارات".t, trailing: Switch(value: _notificationsEnabled, onChanged: _toggleNotifications)),
                   ],
                 ),
                 const SizedBox(height: 16),
                 _SectionCard(
-                  titleAr: "حول التطبيق",
+                  titleAr: "حول التطبيق".t,
                   children: [
-                    _RowTile(titleAr: "دليل المعدلات", trailing: Icon(Icons.chevron_left, color: AppColors.textMuted), onTap: () => context.push(AppRoutes.ratesGuide)),
+                    _RowTile(titleAr: "دليل المعدلات".t, trailing: Icon(Icons.chevron_left, color: AppColors.textMuted), onTap: () => context.push(AppRoutes.ratesGuide)),
                     const Divider(height: 1),
-                    _RowTile(titleAr: "تعديل الملف الشخصي", trailing: Icon(Icons.chevron_left, color: AppColors.textMuted), onTap: () => context.push(AppRoutes.editProfile)),
+                    _RowTile(titleAr: "تعديل الملف الشخصي".t, trailing: Icon(Icons.chevron_left, color: AppColors.textMuted), onTap: () => context.push(AppRoutes.editProfile)),
                     const Divider(height: 1),
-                    const _RowTile(titleAr: "الإصدار", trailing: Text("2.0.0")),
+                    _RowTile(titleAr: "الإصدار".t, trailing: Text("2.0.0")),
                     const Divider(height: 1),
-                    const _RowTile(titleAr: "جميع الحقوق محفوظة لشركة سرت © 2024 S.O.C", trailing: SizedBox.shrink()),
+                    _RowTile(titleAr: "جميع الحقوق محفوظة لشركة سرت © 2024 S.O.C".t, trailing: SizedBox.shrink()),
                   ],
                 ),
                 const SizedBox(height: 24),
@@ -251,7 +252,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     style: ElevatedButton.styleFrom(backgroundColor: AppColors.dangerRedDark),
                     onPressed: _showLogoutConfirmDialog,
                     icon: const Icon(Icons.logout),
-                    label: const Text("تسجيل الخروج"),
+                    label: Text("تسجيل الخروج".t),
                   ),
                 ),
                 const SizedBox(height: 80),
@@ -275,7 +276,7 @@ class _SectionCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Padding(padding: const EdgeInsets.fromLTRB(12, 10, 12, 4), child: Text(titleAr, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.textSecondary))),
+            Padding(padding: const EdgeInsets.fromLTRB(12, 10, 12, 4), child: Text(titleAr, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.textSecondary))),
             ...children,
           ],
         ),

@@ -1,3 +1,4 @@
+import "../../core/i18n/app_locale.dart";
 import "package:flutter/material.dart";
 import "package:go_router/go_router.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
@@ -74,6 +75,6 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(path: AppRoutes.settings, builder: (context, state) => const SettingsScreen()),
       GoRoute(path: AppRoutes.notifications, builder: (context, state) => const NotificationsScreen()),
     ],
-    errorBuilder: (context, state) => const Scaffold(body: Center(child: Text("الصفحة غير موجودة"))),
+    errorBuilder: (context, state) => Scaffold(body: Center(child: Text("الصفحة غير موجودة".t))),
   );
 });

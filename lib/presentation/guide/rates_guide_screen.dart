@@ -108,7 +108,7 @@ class _RatesGuideScreenState extends State<RatesGuideScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text("دليل المعدلات")),
+      appBar: AppBar(title: Text("دليل المعدلات".t)),
       body: FutureBuilder<String>(
         future: _text,
         builder: (context, snapshot) {

@@ -1,6 +1,6 @@
 // محرك حساب أيام الحضور والغياب والساعات الإضافية.
 // Dart خالص بلا اعتماد على Flutter، لتسهيل الاختبار.
-// المرجع: ملف "دليل جميع المعدلات المستخدمة في التطبيق".
+// المرجع: ملف "دليل جميع المعدلات المستخدمة في التطبيق".t.
 
 enum SiteType { field, port } // حقول برية / موانئ بحرية
 
@@ -24,15 +24,15 @@ extension DayCodeX on DayCode {
       };
 
   String get nameAr => switch (this) {
-        DayCode.none => "بدون",
-        DayCode.d => "وردية نهارية",
-        DayCode.n => "وردية ليلية",
-        DayCode.w => "يوم عمل عادي",
-        DayCode.t => "ذهاب في إجازة",
-        DayCode.tStar => "عودة من الإجازة",
-        DayCode.dnSwap => "تبديل ورديات",
-        DayCode.c => "إجازة حقلية",
-        DayCode.v => "إجازة سنوية",
+        DayCode.none => "بدون".t,
+        DayCode.d => "وردية نهارية".t,
+        DayCode.n => "وردية ليلية".t,
+        DayCode.w => "يوم عمل عادي".t,
+        DayCode.t => "ذهاب في إجازة".t,
+        DayCode.tStar => "عودة من الإجازة".t,
+        DayCode.dnSwap => "تبديل ورديات".t,
+        DayCode.c => "إجازة حقلية".t,
+        DayCode.v => "إجازة سنوية".t,
       };
 
   bool get isShift => this == DayCode.d || this == DayCode.n;

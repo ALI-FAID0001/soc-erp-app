@@ -1,3 +1,4 @@
+import "../../../core/i18n/app_locale.dart";
 import "package:flutter/material.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "../../../core/constants/app_colors.dart";
@@ -39,12 +40,12 @@ class NetSalaryBanner extends ConsumerWidget {
                 children: [
                   Expanded(
                     child: Text(
-                      "الصافي المتوقع · ${now.month}/${now.year}",
+                      "الصافي المتوقع · {0}/{1}".tf([now.month, now.year]),
                       style: const TextStyle(fontSize: 13.5, color: Color(0xE6FFFFFF)),
                     ),
                   ),
                   IconButton(
-                    tooltip: hidden ? "إظهار المبلغ" : "إخفاء المبلغ",
+                    tooltip: hidden ? "إظهار المبلغ".t : "إخفاء المبلغ".t,
                     visualDensity: VisualDensity.compact,
                     icon: Icon(hidden ? Icons.visibility_off_outlined : Icons.visibility_outlined, color: Colors.white),
                     onPressed: () => ref.read(balanceHiddenProvider.notifier).state = !hidden,
@@ -58,7 +59,7 @@ class NetSalaryBanner extends ConsumerWidget {
                 children: [
                   Text(shown, textDirection: TextDirection.ltr, style: const TextStyle(fontSize: 34, fontWeight: FontWeight.w800, color: Colors.white)),
                   const SizedBox(width: 8),
-                  const Text("د.ل", style: TextStyle(fontSize: 15, color: Color(0xE6FFFFFF))),
+                  Text("د.ل".t, style: TextStyle(fontSize: 15, color: Color(0xE6FFFFFF))),
                 ],
               ),
               if (salary != null && !hidden) ...[
@@ -76,8 +77,8 @@ class NetSalaryBanner extends ConsumerWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text("خصومات ${salary.totalDeductions.toStringAsFixed(0)} د.ل", style: const TextStyle(fontSize: 12.5, color: Color(0xCCFFFFFF))),
-                    Text("إجمالي ${salary.totalEarnings.toStringAsFixed(0)} د.ل", style: const TextStyle(fontSize: 12.5, color: Color(0xCCFFFFFF))),
+                    Text("خصومات {0} د.ل".tf([salary.totalDeductions.toStringAsFixed(0)]), style: const TextStyle(fontSize: 12.5, color: Color(0xCCFFFFFF))),
+                    Text("إجمالي {0} د.ل".tf([salary.totalEarnings.toStringAsFixed(0)]), style: const TextStyle(fontSize: 12.5, color: Color(0xCCFFFFFF))),
                   ],
                 ),
               ],

@@ -1,3 +1,4 @@
+import "../../core/i18n/app_locale.dart";
 import "package:flutter/material.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 
@@ -42,10 +43,10 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
 
   String _timeAgo(DateTime date) {
     final diff = DateTime.now().difference(date);
-    if (diff.inMinutes < 1) return "الآن";
-    if (diff.inMinutes < 60) return "منذ ${diff.inMinutes} د";
-    if (diff.inHours < 24) return "منذ ${diff.inHours} س";
-    return "منذ ${diff.inDays} يوم";
+    if (diff.inMinutes < 1) return "الآن".t;
+    if (diff.inMinutes < 60) return "منذ {0} د".tf([diff.inMinutes]);
+    if (diff.inHours < 24) return "منذ {0} س".tf([diff.inHours]);
+    return "منذ {0} يوم".tf([diff.inDays]);
   }
 
   @override
@@ -54,7 +55,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text("الإشعارات"),
+        title: Text("الإشعارات".t),
       ),
       body: Column(
         children: [
@@ -64,13 +65,13 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
               scrollDirection: Axis.horizontal,
               child: Row(
                 children: [
-                  _FilterChip(label: "الكل", selected: _filter == _NotificationFilter.all, onTap: () => setState(() => _filter = _NotificationFilter.all)),
+                  _FilterChip(label: "الكل".t, selected: _filter == _NotificationFilter.all, onTap: () => setState(() => _filter = _NotificationFilter.all)),
                   const SizedBox(width: 8),
-                  _FilterChip(label: "الراتب", selected: _filter == _NotificationFilter.salary, onTap: () => setState(() => _filter = _NotificationFilter.salary)),
+                  _FilterChip(label: "الراتب".t, selected: _filter == _NotificationFilter.salary, onTap: () => setState(() => _filter = _NotificationFilter.salary)),
                   const SizedBox(width: 8),
-                  _FilterChip(label: "التقويم", selected: _filter == _NotificationFilter.calendar, onTap: () => setState(() => _filter = _NotificationFilter.calendar)),
+                  _FilterChip(label: "التقويم".t, selected: _filter == _NotificationFilter.calendar, onTap: () => setState(() => _filter = _NotificationFilter.calendar)),
                   const SizedBox(width: 8),
-                  _FilterChip(label: "عام", selected: _filter == _NotificationFilter.general, onTap: () => setState(() => _filter = _NotificationFilter.general)),
+                  _FilterChip(label: "عام".t, selected: _filter == _NotificationFilter.general, onTap: () => setState(() => _filter = _NotificationFilter.general)),
                 ],
               ),
             ),
@@ -84,7 +85,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                 }
                 final items = _applyFilter(snapshot.data!);
                 if (items.isEmpty) {
-                  return const Center(child: Text("لا توجد إشعارات", style: TextStyle(color: AppColors.textMuted)));
+                  return Center(child: Text("لا توجد إشعارات".t, style: TextStyle(color: AppColors.textMuted)));
                 }
                 return ListView.separated(
                   padding: const EdgeInsets.all(16),
@@ -102,14 +103,14 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                           backgroundColor: AppColors.background,
                           child: Icon(_iconForCategory(n.category), color: n.isRead ? AppColors.textMuted : AppColors.primaryBlueLight, size: 20),
                         ),
-                        title: Text(n.titleAr, style: TextStyle(fontSize: 13.5, fontWeight: n.isRead ? FontWeight.w400 : FontWeight.w700)),
+                        title: Text(AppLocale.pick(n.titleAr, n.titleEn), style: TextStyle(fontSize: 13.5, fontWeight: n.isRead ? FontWeight.w400 : FontWeight.w700)),
                         subtitle: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             const SizedBox(height: 4),
-                            Text(n.bodyAr, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                            Text(AppLocale.pick(n.bodyAr, n.bodyEn), style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
                             const SizedBox(height: 4),
-                            Text(_timeAgo(n.createdAt), style: const TextStyle(fontSize: 12, color: AppColors.textMuted)),
+                            Text(_timeAgo(n.createdAt), style: TextStyle(fontSize: 12, color: AppColors.textMuted)),
                           ],
                         ),
                         trailing: n.isRead ? null : Container(width: 8, height: 8, decoration: const BoxDecoration(color: AppColors.primaryBlueLight, shape: BoxShape.circle)),

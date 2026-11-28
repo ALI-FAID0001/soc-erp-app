@@ -1,3 +1,4 @@
+import "../../../core/i18n/app_locale.dart";
 import "dart:math" as math;
 import "package:flutter/material.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
@@ -40,8 +41,8 @@ class SalaryDonutCard extends ConsumerWidget {
                       Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Text(hidden ? "••%" : "${(netFraction * 100).round()}%", style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
-                          const Text("من الإجمالي", style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                          Text(hidden ? "••%" : "${(netFraction * 100).round()}%", style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
+                          Text("من الإجمالي".t, style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
                         ],
                       ),
                     ],
@@ -52,11 +53,11 @@ class SalaryDonutCard extends ConsumerWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text("توزيع الراتب", style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
+                      Text("توزيع الراتب".t, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
                       const SizedBox(height: 12),
-                      _Legend(color: AppColors.accentCyan, label: "الصافي", value: hidden ? "••••" : salary.netSalary.toStringAsFixed(0)),
+                      _Legend(color: AppColors.accentCyan, label: "الصافي".t, value: hidden ? "••••" : salary.netSalary.toStringAsFixed(0)),
                       const SizedBox(height: 8),
-                      _Legend(color: AppColors.sirteRed, label: "الخصومات", value: hidden ? "••••" : salary.totalDeductions.toStringAsFixed(0)),
+                      _Legend(color: AppColors.sirteRed, label: "الخصومات".t, value: hidden ? "••••" : salary.totalDeductions.toStringAsFixed(0)),
                     ],
                   ),
                 ),
@@ -81,8 +82,8 @@ class _Legend extends StatelessWidget {
       children: [
         Container(width: 11, height: 11, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
         const SizedBox(width: 8),
-        Expanded(child: Text(label, style: const TextStyle(fontSize: 13, color: AppColors.textSecondary))),
-        Text("$value د.ل", style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
+        Expanded(child: Text(label, style: TextStyle(fontSize: 13, color: AppColors.textSecondary))),
+        Text("{0} د.ل".tf([value]), style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
       ],
     );
   }

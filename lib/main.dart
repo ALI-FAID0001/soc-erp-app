@@ -2,6 +2,7 @@ import "dart:ui" as ui;
 import "package:flutter/material.dart";
 import "package:flutter_localizations/flutter_localizations.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
+import "package:hijri/hijri_calendar.dart";
 import "package:intl/date_symbol_data_local.dart";
 
 import "core/constants/app_brand.dart";
@@ -30,6 +31,7 @@ class MizanApp extends ConsumerWidget {
     final lang = ref.watch(langProvider);
     AppColors.isDark = dark;
     AppLocale.isEnglish = lang == "en";
+    HijriCalendar.setLocal(lang == "en" ? "en" : "ar");
 
     // المفتاح يُعيد بناء الواجهة كلها عند تغيير المظهر أو اللغة.
     return KeyedSubtree(

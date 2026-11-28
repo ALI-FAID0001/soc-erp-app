@@ -1,3 +1,4 @@
+import "../../core/i18n/app_locale.dart";
 import "package:flutter/material.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:fl_chart/fl_chart.dart";
@@ -36,7 +37,7 @@ class ReportsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text("التقارير"),
+        title: Text("التقارير".t),
       ),
       body: FutureBuilder<_ReportsData?>(
         future: _loadData(ref),
@@ -46,25 +47,25 @@ class ReportsScreen extends ConsumerWidget {
           }
           final data = snapshot.data;
           if (data == null || data.history.isEmpty) {
-            return const Center(
+            return Center(
               child: Padding(
                 padding: EdgeInsets.all(24),
-                child: Text("لا توجد بيانات كافية بعد لعرض التقارير.\nستظهر التقارير تلقائيًا بعد مزامنة راتب شهر واحد على الأقل.", textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary)),
+                child: Text("لا توجد بيانات كافية بعد لعرض التقارير.\nستظهر التقارير تلقائيًا بعد مزامنة راتب شهر واحد على الأقل.".t, textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary)),
               ),
             );
           }
           return ListView(
             padding: const EdgeInsets.all(16),
             children: [
-              const _SectionTitle(titleAr: "اتجاه الراتب الصافي", titleEn: "Net Salary Trend"),
+              _SectionTitle(titleAr: "اتجاه الراتب الصافي".t, titleEn: "Net Salary Trend"),
               const SizedBox(height: 12),
               _SalaryTrendChart(history: data.history),
               const SizedBox(height: 24),
-              const _SectionTitle(titleAr: "توزيع الاستقطاعات (آخر شهر)", titleEn: "Deductions Breakdown"),
+              _SectionTitle(titleAr: "توزيع الاستقطاعات (آخر شهر)".t, titleEn: "Deductions Breakdown"),
               const SizedBox(height: 12),
               _DeductionsPieChart(deductions: data.currentDeductions),
               const SizedBox(height: 24),
-              const _SectionTitle(titleAr: "ملخص سنوي", titleEn: "Yearly Summary"),
+              _SectionTitle(titleAr: "ملخص سنوي".t, titleEn: "Yearly Summary"),
               const SizedBox(height: 12),
               _YearlySummaryCard(history: data.history),
               const SizedBox(height: 80),
@@ -88,7 +89,7 @@ class _SectionTitle extends StatelessWidget {
       children: [
         Text(titleAr, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
         const SizedBox(width: 6),
-        Text("/ $titleEn", style: const TextStyle(fontSize: 12.5, color: AppColors.textMuted)),
+        if (!AppLocale.isEnglish) Text("/ $titleEn", style: TextStyle(fontSize: 12.5, color: AppColors.textMuted)),
       ],
     );
   }
@@ -122,7 +123,7 @@ class _SalaryTrendChart extends StatelessWidget {
                   sideTitles: SideTitles(
                     showTitles: true,
                     reservedSize: 44,
-                    getTitlesWidget: (value, meta) => Text(value >= 1000 ? "${(value / 1000).toStringAsFixed(1)}k" : value.toStringAsFixed(0), style: const TextStyle(fontSize: 11, color: AppColors.textMuted)),
+                    getTitlesWidget: (value, meta) => Text(value >= 1000 ? "${(value / 1000).toStringAsFixed(1)}k" : value.toStringAsFixed(0), style: TextStyle(fontSize: 11, color: AppColors.textMuted)),
                   ),
                 ),
                 bottomTitles: AxisTitles(
@@ -131,7 +132,7 @@ class _SalaryTrendChart extends StatelessWidget {
                     getTitlesWidget: (value, meta) {
                       final i = value.toInt();
                       if (i < 0 || i >= history.length) return const SizedBox.shrink();
-                      return Padding(padding: const EdgeInsets.only(top: 6), child: Text("${history[i].month}/${history[i].year % 100}", style: const TextStyle(fontSize: 11, color: AppColors.textMuted)));
+                      return Padding(padding: const EdgeInsets.only(top: 6), child: Text("${history[i].month}/${history[i].year % 100}", style: TextStyle(fontSize: 11, color: AppColors.textMuted)));
                     },
                   ),
                 ),
@@ -157,7 +158,7 @@ class _DeductionsPieChart extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (deductions.isEmpty) {
-      return const Card(child: Padding(padding: EdgeInsets.all(24), child: Center(child: Text("لا توجد بيانات استقطاعات بعد", style: TextStyle(color: AppColors.textMuted)))));
+      return Card(child: Padding(padding: EdgeInsets.all(24), child: Center(child: Text("لا توجد بيانات استقطاعات بعد".t, style: TextStyle(color: AppColors.textMuted)))));
     }
     final total = deductions.fold<double>(0, (sum, d) => sum + d.amount);
 
@@ -187,8 +188,8 @@ class _DeductionsPieChart extends StatelessWidget {
                         children: [
                           Container(width: 8, height: 8, decoration: BoxDecoration(color: _palette[i % _palette.length], shape: BoxShape.circle)),
                           const SizedBox(width: 6),
-                          Expanded(child: Text(deductions[i].labelAr, style: const TextStyle(fontSize: 12.5), overflow: TextOverflow.ellipsis)),
-                          Text("${((deductions[i].amount / total) * 100).toStringAsFixed(0)}%", style: const TextStyle(fontSize: 12.5, color: AppColors.textMuted)),
+                          Expanded(child: Text(AppLocale.pick(deductions[i].labelAr, deductions[i].labelEn), style: const TextStyle(fontSize: 12.5), overflow: TextOverflow.ellipsis)),
+                          Text("${((deductions[i].amount / total) * 100).toStringAsFixed(0)}%", style: TextStyle(fontSize: 12.5, color: AppColors.textMuted)),
                         ],
                       ),
                     ),
@@ -217,9 +218,9 @@ class _YearlySummaryCard extends StatelessWidget {
         padding: const EdgeInsets.all(16),
         child: Row(
           children: [
-            Expanded(child: _SummaryStat(labelAr: "متوسط الصافي", value: "${avgNet.toStringAsFixed(0)} د.ل")),
-            Expanded(child: _SummaryStat(labelAr: "إجمالي الاستقطاعات", value: "${totalDeductions.toStringAsFixed(0)} د.ل")),
-            Expanded(child: _SummaryStat(labelAr: "عدد الأشهر", value: "${history.length}")),
+            Expanded(child: _SummaryStat(labelAr: "متوسط الصافي".t, value: "{0} د.ل".tf([avgNet.toStringAsFixed(0)]))),
+            Expanded(child: _SummaryStat(labelAr: "إجمالي الاستقطاعات".t, value: "{0} د.ل".tf([totalDeductions.toStringAsFixed(0)]))),
+            Expanded(child: _SummaryStat(labelAr: "عدد الأشهر".t, value: "${history.length}")),
           ],
         ),
       ),
@@ -238,7 +239,7 @@ class _SummaryStat extends StatelessWidget {
       children: [
         Text(value, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800)),
         const SizedBox(height: 4),
-        Text(labelAr, textAlign: TextAlign.center, style: const TextStyle(fontSize: 12, color: AppColors.textMuted)),
+        Text(labelAr, textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: AppColors.textMuted)),
       ],
     );
   }

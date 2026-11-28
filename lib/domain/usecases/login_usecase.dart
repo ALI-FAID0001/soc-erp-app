@@ -1,3 +1,4 @@
+import "../../core/i18n/app_locale.dart";
 import "package:drift/drift.dart" show Value, DoUpdate;
 import "../../core/database/app_database.dart";
 import "../../core/database/tables.dart";
@@ -105,7 +106,7 @@ class LoginUseCase {
     final deviceSupported = await _biometricService.isDeviceSupported();
     if (!deviceSupported) return LoginResult.failure(LoginFailureReason.biometricNotAvailable);
 
-    final authenticated = await _biometricService.authenticate(reasonAr: "سجّل دخولك ببصمتك للمتابعة إلى حسابك");
+    final authenticated = await _biometricService.authenticate(reasonAr: "سجّل دخولك ببصمتك للمتابعة إلى حسابك".t);
     if (!authenticated) return LoginResult.failure(LoginFailureReason.biometricFailed);
 
     return LoginResult.success(savedEmployeeId);

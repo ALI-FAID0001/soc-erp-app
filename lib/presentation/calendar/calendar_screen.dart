@@ -1,3 +1,4 @@
+import "../../core/i18n/app_locale.dart";
 import "package:flutter/material.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:table_calendar/table_calendar.dart";
@@ -78,15 +79,15 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
   String _labelForDay(CalendarDayType? type) {
     switch (type) {
       case CalendarDayType.shift:
-        return "دوام وردية";
+        return "دوام وردية".t;
       case CalendarDayType.tDay:
         return "T Day";
       case CalendarDayType.leave:
-        return "إجازة";
+        return "إجازة".t;
       case CalendarDayType.holiday:
-        return "عطلة دينية";
+        return "عطلة دينية".t;
       default:
-        return "يوم عادي";
+        return "يوم عادي".t;
     }
   }
 
@@ -94,7 +95,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text("التقويم"),
+        title: Text("التقويم".t),
       ),
       body: Column(
         children: [
@@ -120,15 +121,15 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                         selectedDayPredicate: (day) => isSameDay(_selectedDay, day),
                         startingDayOfWeek: StartingDayOfWeek.saturday,
                         calendarFormat: CalendarFormat.month,
-                        headerStyle: const HeaderStyle(
+                        headerStyle: HeaderStyle(
                           formatButtonVisible: false,
                           titleCentered: true,
                           titleTextStyle: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.w700),
                           leftChevronIcon: Icon(Icons.chevron_left, color: AppColors.textPrimary),
                           rightChevronIcon: Icon(Icons.chevron_right, color: AppColors.textPrimary),
                         ),
-                        daysOfWeekStyle: const DaysOfWeekStyle(weekdayStyle: TextStyle(color: AppColors.textMuted), weekendStyle: TextStyle(color: AppColors.textMuted)),
-                        calendarStyle: const CalendarStyle(
+                        daysOfWeekStyle: DaysOfWeekStyle(weekdayStyle: TextStyle(color: AppColors.textMuted), weekendStyle: TextStyle(color: AppColors.textMuted)),
+                        calendarStyle: CalendarStyle(
                           defaultTextStyle: TextStyle(color: AppColors.textPrimary),
                           weekendTextStyle: TextStyle(color: AppColors.textPrimary),
                           todayDecoration: BoxDecoration(color: AppColors.primaryBlue, shape: BoxShape.circle),
@@ -204,8 +205,8 @@ class _SystemToggle extends StatelessWidget {
       padding: const EdgeInsets.all(4),
       child: Row(
         children: [
-          Expanded(child: _ToggleButton(label: "ميلادي\nGregorian", selected: system == _CalendarSystem.gregorian, onTap: () => onChanged(_CalendarSystem.gregorian))),
-          Expanded(child: _ToggleButton(label: "هجري\nHijri", selected: system == _CalendarSystem.hijri, onTap: () => onChanged(_CalendarSystem.hijri))),
+          Expanded(child: _ToggleButton(label: "ميلادي\nGregorian".t, selected: system == _CalendarSystem.gregorian, onTap: () => onChanged(_CalendarSystem.gregorian))),
+          Expanded(child: _ToggleButton(label: "هجري\nHijri".t, selected: system == _CalendarSystem.hijri, onTap: () => onChanged(_CalendarSystem.hijri))),
         ],
       ),
     );
@@ -244,10 +245,10 @@ class _Legend extends StatelessWidget {
           spacing: 16,
           runSpacing: 8,
           children: const [
-            _LegendItem(color: AppColors.shiftDot, labelAr: "دوام رسمي", labelEn: "Shift"),
+            _LegendItem(color: AppColors.shiftDot, labelAr: "دوام رسمي".t, labelEn: "Shift"),
             _LegendItem(color: AppColors.tDaysDot, labelAr: "T Days", labelEn: "T Days"),
-            _LegendItem(color: AppColors.leaveDot, labelAr: "إجازة", labelEn: "Leave"),
-            _LegendItem(color: AppColors.holidayDot, labelAr: "عطلة دينية", labelEn: "Holiday"),
+            _LegendItem(color: AppColors.leaveDot, labelAr: "إجازة".t, labelEn: "Leave"),
+            _LegendItem(color: AppColors.holidayDot, labelAr: "عطلة دينية".t, labelEn: "Holiday"),
           ],
         ),
       ),
@@ -268,7 +269,7 @@ class _LegendItem extends StatelessWidget {
       children: [
         Container(width: 8, height: 8, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
         const SizedBox(width: 6),
-        Text("$labelAr / $labelEn", style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary)),
+        Text(AppLocale.isEnglish ? labelEn : "$labelAr / $labelEn", style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary)),
       ],
     );
   }
@@ -284,7 +285,7 @@ class _SelectedDayCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final hijri = HijriCalendar.fromDate(date);
-    final dateLabel = system == _CalendarSystem.hijri ? "${hijri.hDay} ${hijri.longMonthName} ${hijri.hYear}هـ" : "${date.day}/${date.month}/${date.year}";
+    final dateLabel = system == _CalendarSystem.hijri ? "${hijri.hDay} ${hijri.longMonthName} ${hijri.hYear}${AppLocale.isEnglish ? " AH" : "هـ".t}" : "${date.day}/${date.month}/${date.year}";
 
     return Card(
       child: Padding(
@@ -298,7 +299,7 @@ class _SelectedDayCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(dateLabel, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
-                  Text(typeLabel, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                  Text(typeLabel, style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
                 ],
               ),
             ),

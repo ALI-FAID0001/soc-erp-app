@@ -1,3 +1,4 @@
+import "../../core/i18n/app_locale.dart";
 import "package:flutter/material.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:go_router/go_router.dart";
@@ -29,7 +30,7 @@ class DashboardScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         automaticallyImplyLeading: false,
-        title: const Text("الرئيسية"),
+        title: Text("الرئيسية".t),
         actions: [
           unreadCount.when(
             data: (count) => Padding(
@@ -109,16 +110,16 @@ class _EmployeeHeaderCard extends ConsumerWidget {
             padding: const EdgeInsets.all(16),
             child: Row(
               children: [
-                const CircleAvatar(radius: 28, backgroundColor: AppColors.surfaceLight, child: Icon(Icons.person, size: 32, color: AppColors.textSecondary)),
+                CircleAvatar(radius: 28, backgroundColor: AppColors.surfaceLight, child: Icon(Icons.person, size: 32, color: AppColors.textSecondary)),
                 const SizedBox(width: 14),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(employee?.fullNameAr ?? "—", style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
-                      Text(employee?.fullNameEn ?? "", style: const TextStyle(fontSize: 13, color: AppColors.textSecondary)),
+                      Text(employee == null ? "—" : AppLocale.pick(employee.fullNameAr, employee.fullNameEn), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+                      Text(employee == null ? "" : (AppLocale.isEnglish ? employee.fullNameAr : employee.fullNameEn), style: TextStyle(fontSize: 13, color: AppColors.textSecondary)),
                       const SizedBox(height: 4),
-                      Text("رقم الموظف : $employeeId", style: const TextStyle(fontSize: 12, color: AppColors.textMuted)),
+                      Text("رقم الموظف : {0}".tf([employeeId]), style: TextStyle(fontSize: 12, color: AppColors.textMuted)),
                     ],
                   ),
                 ),

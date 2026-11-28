@@ -1,3 +1,4 @@
+import "../../core/i18n/app_locale.dart";
 import "package:local_auth/local_auth.dart";
 
 class BiometricService {
@@ -13,7 +14,7 @@ class BiometricService {
     }
   }
 
-  Future<bool> authenticate({String reasonAr = "سجّل دخولك للمتابعة"}) async {
+  Future<bool> authenticate({String reasonAr = "سجّل دخولك للمتابعة".t}) async {
     try {
       return await _auth.authenticate(
         localizedReason: reasonAr,

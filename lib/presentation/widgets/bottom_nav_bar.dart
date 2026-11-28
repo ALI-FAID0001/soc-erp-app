@@ -1,3 +1,4 @@
+import "../../core/i18n/app_locale.dart";
 import "dart:ui" show ImageFilter;
 import "package:flutter/material.dart";
 import "package:go_router/go_router.dart";
@@ -9,12 +10,12 @@ class AppBottomNavBar extends StatelessWidget {
   const AppBottomNavBar({super.key, required this.currentIndex});
   final int currentIndex;
 
-  static const _items = [
-    _NavItem(icon: Icons.home_rounded, labelAr: "الرئيسية", route: AppRoutes.dashboard),
-    _NavItem(icon: Icons.account_balance_wallet_rounded, labelAr: "الراتب", route: AppRoutes.salary),
-    _NavItem(icon: Icons.calendar_month_rounded, labelAr: "التقويم", route: AppRoutes.calendar),
-    _NavItem(icon: Icons.bar_chart_rounded, labelAr: "التقارير", route: AppRoutes.reports),
-    _NavItem(icon: Icons.tune_rounded, labelAr: "الإعدادات", route: AppRoutes.settings),
+  static List<_NavItem> get _items => [
+    _NavItem(icon: Icons.home_rounded, labelAr: "الرئيسية".t, route: AppRoutes.dashboard),
+    _NavItem(icon: Icons.account_balance_wallet_rounded, labelAr: "الراتب".t, route: AppRoutes.salary),
+    _NavItem(icon: Icons.calendar_month_rounded, labelAr: "التقويم".t, route: AppRoutes.calendar),
+    _NavItem(icon: Icons.bar_chart_rounded, labelAr: "التقارير".t, route: AppRoutes.reports),
+    _NavItem(icon: Icons.tune_rounded, labelAr: "الإعدادات".t, route: AppRoutes.settings),
   ];
 
   @override

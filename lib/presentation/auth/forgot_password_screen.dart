@@ -1,3 +1,4 @@
+import "../../core/i18n/app_locale.dart";
 import "package:flutter/material.dart";
 import "package:go_router/go_router.dart";
 
@@ -10,7 +11,7 @@ class ForgotPasswordScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text("نسيت كلمة المرور"),
+        title: Text("نسيت كلمة المرور".t),
         leading: IconButton(icon: const Icon(Icons.arrow_back), onPressed: () => context.pop()),
       ),
       body: ListView(
@@ -30,35 +31,35 @@ class ForgotPasswordScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 24),
-          const Text(
-            "إعادة تعيين كلمة المرور",
+          Text(
+            "إعادة تعيين كلمة المرور".t,
             textAlign: TextAlign.center,
             style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 10),
-          const Text(
-            "لأسباب أمنية لا يمكن تغيير كلمة المرور المنسية من داخل التطبيق.",
+          Text(
+            "لأسباب أمنية لا يمكن تغيير كلمة المرور المنسية من داخل التطبيق.".t,
             textAlign: TextAlign.center,
             style: TextStyle(fontSize: 14, color: AppColors.textSecondary, height: 1.7),
           ),
           const SizedBox(height: 24),
-          const Card(
+          Card(
             child: Padding(
               padding: EdgeInsets.all(16),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _Step(number: "1", text: "تواصل مع قسم الموارد البشرية أو تقنية المعلومات في الشركة."),
+                  _Step(number: "1", text: "تواصل مع قسم الموارد البشرية أو تقنية المعلومات في الشركة.".t),
                   SizedBox(height: 12),
-                  _Step(number: "2", text: "اذكر رقمك الوظيفي وتحقق من هويتك."),
+                  _Step(number: "2", text: "اذكر رقمك الوظيفي وتحقق من هويتك.".t),
                   SizedBox(height: 12),
-                  _Step(number: "3", text: "ستحصل على كلمة مرور مؤقتة، ثم غيّرها من الإعدادات بعد الدخول."),
+                  _Step(number: "3", text: "ستحصل على كلمة مرور مؤقتة، ثم غيّرها من الإعدادات بعد الدخول.".t),
                 ],
               ),
             ),
           ),
           const SizedBox(height: 24),
-          ElevatedButton(onPressed: () => context.pop(), child: const Text("العودة لتسجيل الدخول")),
+          ElevatedButton(onPressed: () => context.pop(), child: Text("العودة لتسجيل الدخول".t)),
         ],
       ),
     );

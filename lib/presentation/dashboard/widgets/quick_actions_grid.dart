@@ -1,3 +1,4 @@
+import "../../../core/i18n/app_locale.dart";
 import "package:flutter/material.dart";
 import "package:go_router/go_router.dart";
 import "../../../core/constants/app_colors.dart";
@@ -9,13 +10,13 @@ class QuickActionsGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final actions = [
-      _Action("الرواتب", "Salaries", Icons.account_balance_wallet_outlined, AppRoutes.salary),
-      _Action("التقويم", "Calendar", Icons.calendar_today_outlined, AppRoutes.calendar),
-      _Action("الحضور والغياب", "Attendance", Icons.event_available_outlined, AppRoutes.attendance),
-      _Action("الاستقطاعات", "Deductions", Icons.assignment_outlined, AppRoutes.deductions),
-      _Action("التقارير", "Reports", Icons.bar_chart_outlined, AppRoutes.reports),
-      _Action("الملف الشخصي", "Profile", Icons.person_outline, AppRoutes.profile),
-      _Action("الإعدادات", "Settings", Icons.settings_outlined, AppRoutes.settings),
+      _Action("الرواتب".t, "Salaries", Icons.account_balance_wallet_outlined, AppRoutes.salary),
+      _Action("التقويم".t, "Calendar", Icons.calendar_today_outlined, AppRoutes.calendar),
+      _Action("الحضور والغياب".t, "Attendance", Icons.event_available_outlined, AppRoutes.attendance),
+      _Action("الاستقطاعات".t, "Deductions", Icons.assignment_outlined, AppRoutes.deductions),
+      _Action("التقارير".t, "Reports", Icons.bar_chart_outlined, AppRoutes.reports),
+      _Action("الملف الشخصي".t, "Profile", Icons.person_outline, AppRoutes.profile),
+      _Action("الإعدادات".t, "Settings", Icons.settings_outlined, AppRoutes.settings),
     ];
 
     return GridView.count(
@@ -56,7 +57,7 @@ class _QuickActionTile extends StatelessWidget {
               Icon(action.icon, color: AppColors.primaryBlueLight, size: 24),
               const SizedBox(height: 6),
               Text(action.labelAr, textAlign: TextAlign.center, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600)),
-              Text(action.labelEn, textAlign: TextAlign.center, style: const TextStyle(fontSize: 11.5, color: AppColors.textMuted)),
+              if (!AppLocale.isEnglish) Text(action.labelEn, textAlign: TextAlign.center, style: TextStyle(fontSize: 11.5, color: AppColors.textMuted)),
             ],
           ),
         ),

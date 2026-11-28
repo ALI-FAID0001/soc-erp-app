@@ -1,3 +1,4 @@
+import "../../../core/i18n/app_locale.dart";
 import "package:flutter/material.dart";
 import "package:hijri/hijri_calendar.dart";
 import "../../../core/constants/app_colors.dart";
@@ -14,20 +15,20 @@ class DualCalendarCard extends StatelessWidget {
 
     return Row(
       children: [
-        Expanded(child: _CalendarTile(titleAr: "التقويم الميلادي", titleEn: "Gregorian", dayNumber: "${now.day}", subLine1: "$monthNameEn ${now.year}", subLine2: weekdayAr)),
+        Expanded(child: _CalendarTile(titleAr: "التقويم الميلادي".t, titleEn: "Gregorian", dayNumber: "${now.day}", subLine1: "$monthNameEn ${now.year}", subLine2: weekdayAr)),
         const SizedBox(width: 12),
-        Expanded(child: _CalendarTile(titleAr: "التقويم الهجري", titleEn: "Hijri", dayNumber: "${hijri.hDay}", subLine1: "${hijri.longMonthName} ${hijri.hYear}", subLine2: weekdayAr)),
+        Expanded(child: _CalendarTile(titleAr: "التقويم الهجري".t, titleEn: "Hijri", dayNumber: "${hijri.hDay}", subLine1: "${hijri.longMonthName} ${hijri.hYear}", subLine2: weekdayAr)),
       ],
     );
   }
 
   String _weekdayNameAr(int weekday) {
-    const names = ["الإثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت", "الأحد"];
+    final names = ["الإثنين".t, "الثلاثاء".t, "الأربعاء".t, "الخميس".t, "الجمعة".t, "السبت".t, "الأحد".t];
     return names[weekday - 1];
   }
 
   String _monthNameEn(int month) {
-    const names = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+    final names = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
     return names[month - 1];
   }
 }
@@ -47,13 +48,13 @@ class _CalendarTile extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 10),
         child: Column(
           children: [
-            Text("$titleAr\n$titleEn", textAlign: TextAlign.center, style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary, height: 1.4)),
+            Text(AppLocale.isEnglish ? titleAr : "$titleAr\n$titleEn", textAlign: TextAlign.center, style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary, height: 1.4)),
             const SizedBox(height: 6),
             const Icon(Icons.calendar_month, size: 20, color: AppColors.primaryBlueLight),
             const SizedBox(height: 4),
             Text(dayNumber, style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w800)),
-            Text(subLine1, style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary)),
-            Text(subLine2, style: const TextStyle(fontSize: 12.5, color: AppColors.textMuted)),
+            Text(subLine1, style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary)),
+            Text(subLine2, style: TextStyle(fontSize: 12.5, color: AppColors.textMuted)),
           ],
         ),
       ),

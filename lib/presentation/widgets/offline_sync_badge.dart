@@ -1,3 +1,4 @@
+import "../../core/i18n/app_locale.dart";
 import "package:flutter/material.dart";
 import "../../core/constants/app_colors.dart";
 import "../../domain/usecases/sync_payroll_usecase.dart";
@@ -16,28 +17,28 @@ class OfflineSyncBadge extends StatelessWidget {
     if (loading) {
       icon = Icons.sync;
       color = AppColors.primaryBlueLight;
-      textAr = "جارِ التحقق من التحديثات...";
+      textAr = "جارِ التحقق من التحديثات...".t;
     } else {
       switch (result) {
         case SyncResult.synced:
           icon = Icons.cloud_done_outlined;
           color = AppColors.successGreen;
-          textAr = "تم تحديث البيانات الآن";
+          textAr = "تم تحديث البيانات الآن".t;
           break;
         case SyncResult.upToDate:
           icon = Icons.check_circle_outline;
           color = AppColors.successGreen;
-          textAr = "بياناتك محدّثة";
+          textAr = "بياناتك محدّثة".t;
           break;
         case SyncResult.offlineUsingCache:
           icon = Icons.wifi_off;
           color = AppColors.textMuted;
-          textAr = "غير متصل — تُعرض آخر بيانات محفوظة";
+          textAr = "غير متصل — تُعرض آخر بيانات محفوظة".t;
           break;
         case SyncResult.errorFallbackToCache:
           icon = Icons.error_outline;
           color = AppColors.dangerRed;
-          textAr = "تعذّر التحديث — تُعرض آخر بيانات محفوظة";
+          textAr = "تعذّر التحديث — تُعرض آخر بيانات محفوظة".t;
           break;
         default:
           icon = Icons.cloud_outlined;

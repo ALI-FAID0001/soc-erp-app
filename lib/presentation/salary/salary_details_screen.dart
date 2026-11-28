@@ -1,3 +1,4 @@
+import "../../core/i18n/app_locale.dart";
 import "dart:typed_data";
 import "package:flutter/material.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
@@ -61,7 +62,7 @@ class _SalaryDetailsScreenState extends ConsumerState<SalaryDetailsScreen> with 
       final Uint8List bytes = await useCase.execute(employee: data.employee, salary: data.salary, earnings: data.earnings, deductions: data.deductions);
       await Printing.sharePdf(bytes: bytes, filename: "payslip_${data.salary.year}_${data.salary.month}.pdf");
     } catch (e) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("تعذّر إنشاء ملف PDF، حاول مرة أخرى")));
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("تعذّر إنشاء ملف PDF، حاول مرة أخرى".t)));
     } finally {
       if (mounted) setState(() => _isExporting = false);
     }
@@ -71,13 +72,13 @@ class _SalaryDetailsScreenState extends ConsumerState<SalaryDetailsScreen> with 
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text("تفاصيل الراتب"),
+        title: Text("تفاصيل الراتب".t),
         bottom: TabBar(
           controller: _tabController,
           indicatorColor: AppColors.primaryBlueLight,
           labelColor: AppColors.textPrimary,
           unselectedLabelColor: AppColors.textMuted,
-          tabs: const [Tab(text: "الإجمالي\nSummary"), Tab(text: "الإيرادات\nEarnings"), Tab(text: "الاستقطاعات\nDeductions")],
+          tabs: const [Tab(text: "الإجمالي\nSummary".t), Tab(text: "الإيرادات\nEarnings".t), Tab(text: "الاستقطاعات\nDeductions".t)],
         ),
       ),
       body: FutureBuilder<_SalaryPageData?>(
@@ -88,10 +89,10 @@ class _SalaryDetailsScreenState extends ConsumerState<SalaryDetailsScreen> with 
           }
           final data = snapshot.data;
           if (data == null) {
-            return const Center(
+            return Center(
               child: Padding(
                 padding: EdgeInsets.all(24),
-                child: Text("لا توجد بيانات راتب متاحة لهذا الشهر بعد.\nتأكد من الاتصال بالإنترنت لمزامنة أحدث البيانات.", textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary)),
+                child: Text("لا توجد بيانات راتب متاحة لهذا الشهر بعد.\nتأكد من الاتصال بالإنترنت لمزامنة أحدث البيانات.".t, textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary)),
               ),
             );
           }
@@ -110,7 +111,7 @@ class _SalaryDetailsScreenState extends ConsumerState<SalaryDetailsScreen> with 
                   icon: _isExporting
                       ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
                       : const Icon(Icons.picture_as_pdf_outlined),
-                  label: Text(_isExporting ? "جارِ التصدير..." : "تصدير قسيمة الراتب PDF"),
+                  label: Text(_isExporting ? "جارِ التصدير...".t : "تصدير قسيمة الراتب PDF".t),
                 ),
               ),
             ],
@@ -132,11 +133,11 @@ class _SummaryTab extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        _AmountRow(labelAr: "الراتب الأساسي", labelEn: "Basic Salary", value: salary.basicSalary),
-        _AmountRow(labelAr: "علاوة المنطقة", labelEn: "Area Allowance", value: salary.areaAllowance),
-        _AmountRow(labelAr: "علاوات أخرى", labelEn: "Other Allowances", value: salary.otherAllowances),
+        _AmountRow(labelAr: "الراتب الأساسي".t, labelEn: "Basic Salary", value: salary.basicSalary),
+        _AmountRow(labelAr: "علاوة المنطقة".t, labelEn: "Area Allowance", value: salary.areaAllowance),
+        _AmountRow(labelAr: "علاوات أخرى".t, labelEn: "Other Allowances", value: salary.otherAllowances),
         const Divider(height: 32),
-        _AmountRow(labelAr: "إجمالي الاستقطاعات", labelEn: "Total Deductions", value: salary.totalDeductions, isNegative: true),
+        _AmountRow(labelAr: "إجمالي الاستقطاعات".t, labelEn: "Total Deductions", value: salary.totalDeductions, isNegative: true),
         const SizedBox(height: 20),
         Container(
           width: double.infinity,
@@ -144,10 +145,10 @@ class _SummaryTab extends StatelessWidget {
           decoration: BoxDecoration(gradient: AppColors.heroGradient, borderRadius: BorderRadius.circular(20)),
           child: Column(
             children: [
-              const Text("الصافي النهائي\nNet Salary", textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+              Text("الصافي النهائي\nNet Salary".t, textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
               const SizedBox(height: 6),
-              Text("${salary.netSalary.toStringAsFixed(3)} د.ل", style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w800, color: Colors.white)),
-              const Text("LYD", style: TextStyle(fontSize: 12.5, color: AppColors.textMuted)),
+              Text("{0} د.ل".tf([salary.netSalary.toStringAsFixed(3)]), style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w800, color: Colors.white)),
+              Text("LYD", style: TextStyle(fontSize: 12.5, color: AppColors.textMuted)),
             ],
           ),
         ),
@@ -162,14 +163,14 @@ class _EarningsTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (items.isEmpty) return const Center(child: Text("لا توجد بنود إيرادات", style: TextStyle(color: AppColors.textMuted)));
+    if (items.isEmpty) return Center(child: Text("لا توجد بنود إيرادات".t, style: TextStyle(color: AppColors.textMuted)));
     final total = items.fold<double>(0, (sum, e) => sum + e.amount);
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        ...items.map((e) => _AmountRow(labelAr: e.labelAr, labelEn: e.labelEn, value: e.amount)),
+        ...items.map((e) => _AmountRow(labelAr: AppLocale.pick(e.labelAr, e.labelEn), labelEn: e.labelEn, value: e.amount)),
         const Divider(height: 32),
-        _AmountRow(labelAr: "الإجمالي", labelEn: "Total Earnings", value: total, bold: true),
+        _AmountRow(labelAr: "الإجمالي".t, labelEn: "Total Earnings", value: total, bold: true),
       ],
     );
   }
@@ -181,19 +182,19 @@ class _DeductionsTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (items.isEmpty) return const Center(child: Text("لا توجد استقطاعات", style: TextStyle(color: AppColors.textMuted)));
+    if (items.isEmpty) return Center(child: Text("لا توجد استقطاعات".t, style: TextStyle(color: AppColors.textMuted)));
     final total = items.fold<double>(0, (sum, d) => sum + d.amount);
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
         ...items.map((d) => _AmountRow(
-              labelAr: d.percentage != null ? "${d.labelAr} (${(d.percentage! * 100).toStringAsFixed(3)}%)" : d.labelAr,
+              labelAr: d.percentage != null ? "${AppLocale.pick(d.labelAr, d.labelEn)} (${(d.percentage! * 100).toStringAsFixed(3)}%)" : AppLocale.pick(d.labelAr, d.labelEn),
               labelEn: d.labelEn,
               value: d.amount,
               isNegative: true,
             )),
         const Divider(height: 32),
-        _AmountRow(labelAr: "إجمالي الاستقطاعات", labelEn: "Total Deductions", value: total, bold: true, isNegative: true),
+        _AmountRow(labelAr: "إجمالي الاستقطاعات".t, labelEn: "Total Deductions", value: total, bold: true, isNegative: true),
       ],
     );
   }
@@ -220,11 +221,11 @@ class _AmountRow extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(labelAr, style: TextStyle(fontSize: 14, fontWeight: bold ? FontWeight.w800 : FontWeight.w500)),
-                Text(labelEn, style: const TextStyle(fontSize: 12.5, color: AppColors.textMuted)),
+                if (!AppLocale.isEnglish && labelEn.isNotEmpty) Text(labelEn, style: TextStyle(fontSize: 12.5, color: AppColors.textMuted)),
               ],
             ),
           ),
-          Text("${value.toStringAsFixed(3)} د.ل", style: TextStyle(fontSize: 14, fontWeight: bold ? FontWeight.w800 : FontWeight.w600, color: color)),
+          Text("{0} د.ل".tf([value.toStringAsFixed(3)]), style: TextStyle(fontSize: 14, fontWeight: bold ? FontWeight.w800 : FontWeight.w600, color: color)),
         ],
       ),
     );

@@ -1,3 +1,4 @@
+import "../../core/i18n/app_locale.dart";
 import "package:flutter/material.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:go_router/go_router.dart";
@@ -91,11 +92,11 @@ class _EmployeeFormScreenState extends ConsumerState<EmployeeFormScreen> {
 
   double _d(TextEditingController c) => double.tryParse(c.text.replaceAll(",", ".").trim()) ?? 0;
 
-  String? _required(String? v) => (v == null || v.trim().isEmpty) ? "هذا الحقل مطلوب" : null;
+  String? _required(String? v) => (v == null || v.trim().isEmpty) ? "هذا الحقل مطلوب".t : null;
 
   String? _number(String? v) {
     if (v == null || v.trim().isEmpty) return null;
-    return double.tryParse(v.replaceAll(",", ".").trim()) == null ? "أدخل رقمًا صحيحًا" : null;
+    return double.tryParse(v.replaceAll(",", ".").trim()) == null ? "أدخل رقمًا صحيحًا".t : null;
   }
 
   Future<void> _pickDate() async {
@@ -131,7 +132,7 @@ class _EmployeeFormScreenState extends ConsumerState<EmployeeFormScreen> {
     setState(() => _error = null);
     if (!_formKey.currentState!.validate()) return;
     if (_joinDate == null) {
-      setState(() => _error = "اختر تاريخ التعيين");
+      setState(() => _error = "اختر تاريخ التعيين".t);
       return;
     }
     setState(() => _loading = true);
@@ -143,7 +144,7 @@ class _EmployeeFormScreenState extends ConsumerState<EmployeeFormScreen> {
       ref.invalidate(syncStateProvider);
       if (!mounted) return;
       context.pop();
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("تم حفظ البيانات")));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("تم حفظ البيانات".t)));
       return;
     }
 
@@ -155,7 +156,7 @@ class _EmployeeFormScreenState extends ConsumerState<EmployeeFormScreen> {
     } else {
       setState(() {
         _loading = false;
-        _error = result.failureReason == LoginFailureReason.accountExists ? "رقم الموظف مسجّل مسبقًا" : "تعذّر إنشاء الحساب، حاول مرة أخرى";
+        _error = result.failureReason == LoginFailureReason.accountExists ? "رقم الموظف مسجّل مسبقًا".t : "تعذّر إنشاء الحساب، حاول مرة أخرى".t;
       });
     }
   }
@@ -215,7 +216,7 @@ class _EmployeeFormScreenState extends ConsumerState<EmployeeFormScreen> {
     final autoArea = AttendanceCalculator.dailyAreaAllowance(_site == "port" ? SiteType.port : SiteType.field, years);
 
     return Scaffold(
-      appBar: AppBar(title: Text(_isEdit ? "تعديل الملف الشخصي" : "إنشاء حساب جديد")),
+      appBar: AppBar(title: Text(_isEdit ? "تعديل الملف الشخصي".t : "إنشاء حساب جديد".t)),
       body: _initialising
           ? const Center(child: CircularProgressIndicator(color: AppColors.primaryBlue))
           : Form(
@@ -223,55 +224,55 @@ class _EmployeeFormScreenState extends ConsumerState<EmployeeFormScreen> {
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
                 children: [
-                  _section("بيانات الموظف", Icons.badge_outlined, [
+                  _section("بيانات الموظف".t, Icons.badge_outlined, [
                     Center(
                       child: CircleAvatar(radius: 38, backgroundColor: AppColors.surfaceLight, child: Icon(Icons.person, size: 42, color: AppColors.textSecondary)),
                     ),
                     const SizedBox(height: 14),
-                    _field(_employeeId, "الرقم الوظيفي", enabled: !_isEdit, validator: _required, type: TextInputType.number),
-                    _field(_nationalId, "الرقم الوطني", type: TextInputType.number),
-                    _field(_nameAr, "الاسم بالعربية", validator: _required),
-                    _field(_nameEn, "الاسم بالإنجليزية", validator: _required),
-                    _field(_jobTitle, "المسمى الوظيفي", validator: _required),
-                    _field(_department, "القسم", validator: _required),
+                    _field(_employeeId, "الرقم الوظيفي".t, enabled: !_isEdit, validator: _required, type: TextInputType.number),
+                    _field(_nationalId, "الرقم الوطني".t, type: TextInputType.number),
+                    _field(_nameAr, "الاسم بالعربية".t, validator: _required),
+                    _field(_nameEn, "الاسم بالإنجليزية".t, validator: _required),
+                    _field(_jobTitle, "المسمى الوظيفي".t, validator: _required),
+                    _field(_department, "القسم".t, validator: _required),
                     InkWell(
                       onTap: _pickDate,
                       borderRadius: BorderRadius.circular(18),
                       child: InputDecorator(
-                        decoration: const InputDecoration(labelText: "تاريخ التعيين", suffixIcon: Icon(Icons.calendar_today_outlined)),
-                        child: Text(_joinDate == null ? "اختر التاريخ" : "${_joinDate!.year}-${_joinDate!.month.toString().padLeft(2, "0")}-${_joinDate!.day.toString().padLeft(2, "0")}"),
+                        decoration: InputDecoration(labelText: "تاريخ التعيين".t, suffixIcon: Icon(Icons.calendar_today_outlined)),
+                        child: Text(_joinDate == null ? "اختر التاريخ".t : "${_joinDate!.year}-${_joinDate!.month.toString().padLeft(2, "0")}-${_joinDate!.day.toString().padLeft(2, "0")}"),
                       ),
                     ),
                   ]),
                   const SizedBox(height: 14),
-                  _section("البيانات الأساسية", Icons.account_balance_wallet_outlined, [
-                    _field(_basic, "الراتب الأساسي", number: true),
-                    _field(_productivity, "بدل الإنتاج", number: true),
-                    _field(_area, "بدل المنطقة اليومي", number: true, helper: "اتركه فارغًا ليُحسب تلقائيًا حسب الموقع وسنوات الخدمة (الحالي: ${autoArea.toStringAsFixed(0)} د.ل)"),
-                    _field(_excellence, "علاوة التميز", number: true),
-                    _field(_leave, "أيام الإجازة السنوية", number: true),
+                  _section("البيانات الأساسية".t, Icons.account_balance_wallet_outlined, [
+                    _field(_basic, "الراتب الأساسي".t, number: true),
+                    _field(_productivity, "بدل الإنتاج".t, number: true),
+                    _field(_area, "بدل المنطقة اليومي".t, number: true, helper: "اتركه فارغًا ليُحسب تلقائيًا حسب الموقع وسنوات الخدمة (الحالي: {0} د.ل)".tf([autoArea.toStringAsFixed(0)])),
+                    _field(_excellence, "علاوة التميز".t, number: true),
+                    _field(_leave, "أيام الإجازة السنوية".t, number: true),
                   ]),
                   const SizedBox(height: 14),
-                  _section("بيانات العمل", Icons.work_outline, [
-                    _dropdown("الحالة الاجتماعية", _marital, const {"single": "أعزب", "marriedNoDependents": "متزوج لا يعول", "marriedWithDependents": "متزوج يعول"}, (v) => setState(() => _marital = v)),
-                    _dropdown("نظام العمل", _system, const {"shift": "وردية (Shift)", "daily": "يومي (Daily)"}, (v) => setState(() => _system = v)),
+                  _section("بيانات العمل".t, Icons.work_outline, [
+                    _dropdown("الحالة الاجتماعية".t, _marital, const {"single": "أعزب".t, "marriedNoDependents": "متزوج لا يعول".t, "marriedWithDependents": "متزوج يعول".t}, (v) => setState(() => _marital = v)),
+                    _dropdown("نظام العمل".t, _system, const {"shift": "وردية (Shift)".t, "daily": "يومي (Daily)".t}, (v) => setState(() => _system = v)),
                     Padding(
                       padding: const EdgeInsets.only(bottom: 12),
-                      child: Text("وردية (Shift): نظام الورديات. يومي (Daily): عمل يومي بإضافي ساعتين في اليوم.", style: TextStyle(fontSize: 12, color: AppColors.textMuted)),
+                      child: Text("وردية (Shift): نظام الورديات. يومي (Daily): عمل يومي بإضافي ساعتين في اليوم.".t, style: TextStyle(fontSize: 12, color: AppColors.textMuted)),
                     ),
-                    _dropdown("موقع العمل", _site, const {"field": "حقول برية", "port": "موانئ بحرية"}, (v) => setState(() => _site = v)),
+                    _dropdown("موقع العمل".t, _site, const {"field": "حقول برية".t, "port": "موانئ بحرية".t}, (v) => setState(() => _site = v)),
                   ]),
                   if (!_isEdit) ...[
                     const SizedBox(height: 14),
-                    _section("كلمة المرور", Icons.lock_outline, [
+                    _section("كلمة المرور".t, Icons.lock_outline, [
                       Padding(
                         padding: const EdgeInsets.only(bottom: 12),
                         child: TextFormField(
                           controller: _password,
                           obscureText: _obscure,
-                          validator: (v) => (v == null || v.length < 6) ? "كلمة المرور 6 أحرف على الأقل" : null,
+                          validator: (v) => (v == null || v.length < 6) ? "كلمة المرور 6 أحرف على الأقل".t : null,
                           decoration: InputDecoration(
-                            labelText: "كلمة المرور",
+                            labelText: "كلمة المرور".t,
                             suffixIcon: IconButton(icon: Icon(_obscure ? Icons.visibility_off : Icons.visibility), onPressed: () => setState(() => _obscure = !_obscure)),
                           ),
                         ),
@@ -279,8 +280,8 @@ class _EmployeeFormScreenState extends ConsumerState<EmployeeFormScreen> {
                       TextFormField(
                         controller: _confirm,
                         obscureText: _obscure,
-                        validator: (v) => v != _password.text ? "كلمتا المرور غير متطابقتين" : null,
-                        decoration: const InputDecoration(labelText: "تأكيد كلمة المرور"),
+                        validator: (v) => v != _password.text ? "كلمتا المرور غير متطابقتين".t : null,
+                        decoration: InputDecoration(labelText: "تأكيد كلمة المرور".t),
                       ),
                     ]),
                   ],
@@ -298,7 +299,7 @@ class _EmployeeFormScreenState extends ConsumerState<EmployeeFormScreen> {
                           icon: _loading
                               ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
                               : const Icon(Icons.save_outlined),
-                          label: Text(_isEdit ? "حفظ" : "إنشاء الحساب"),
+                          label: Text(_isEdit ? "حفظ".t : "إنشاء الحساب".t),
                         ),
                       ),
                       const SizedBox(width: 10),
@@ -306,7 +307,7 @@ class _EmployeeFormScreenState extends ConsumerState<EmployeeFormScreen> {
                         child: OutlinedButton(
                           style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(52), shape: const StadiumBorder()),
                           onPressed: _loading ? null : () => context.pop(),
-                          child: const Text("إلغاء"),
+                          child: Text("إلغاء".t),
                         ),
                       ),
                     ],

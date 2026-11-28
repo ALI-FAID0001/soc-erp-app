@@ -1,3 +1,4 @@
+import "../../core/i18n/app_locale.dart";
 import "package:flutter/material.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:go_router/go_router.dart";
@@ -22,8 +23,8 @@ class AttendanceScreen extends ConsumerStatefulWidget {
 class _AttendanceScreenState extends ConsumerState<AttendanceScreen> {
   static const _calc = AttendanceCalculator();
   static List<String> get _months => [
-    "يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو",
-    "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر",
+    "يناير".t, "فبراير".t, "مارس".t, "أبريل".t, "مايو".t, "يونيو".t,
+    "يوليو".t, "أغسطس".t, "سبتمبر".t, "أكتوبر".t, "نوفمبر".t, "ديسمبر".t,
   ];
 
   late int _year;
@@ -153,7 +154,7 @@ class _AttendanceScreenState extends ConsumerState<AttendanceScreen> {
     ref.invalidate(syncStateProvider);
     if (!mounted) return;
     setState(() => _saving = false);
-    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("تم الحفظ وتحديث الراتب")));
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("تم الحفظ وتحديث الراتب".t)));
   }
 
   Future<void> _editDay(int day) async {
@@ -173,14 +174,14 @@ class _AttendanceScreenState extends ConsumerState<AttendanceScreen> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text("يوم $day ${_months[_month - 1]}", style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
+              Text("يوم {0} {1}".tf([day, _months[_month - 1]]), style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
               const SizedBox(height: 12),
               Wrap(
                 spacing: 8,
                 runSpacing: 8,
                 children: DayCode.values.map((c) {
                   return ChoiceChip(
-                    label: Text(c == DayCode.none ? "بدون" : "${c.symbol}  ${c.nameAr}"),
+                    label: Text(c == DayCode.none ? "بدون".t : "${c.symbol}  ${c.nameAr}"),
                     selected: code == c,
                     onSelected: (_) => setSheet(() {
                       code = c;
@@ -191,7 +192,7 @@ class _AttendanceScreenState extends ConsumerState<AttendanceScreen> {
               ),
               if (code.isShift) ...[
                 const SizedBox(height: 14),
-                const Text("الساعات الإضافية", style: TextStyle(color: AppColors.textSecondary, fontSize: 12.5)),
+                Text("الساعات الإضافية".t, style: TextStyle(color: AppColors.textSecondary, fontSize: 12.5)),
                 const SizedBox(height: 6),
                 Wrap(
                   spacing: 8,
@@ -203,14 +204,14 @@ class _AttendanceScreenState extends ConsumerState<AttendanceScreen> {
               const SizedBox(height: 8),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
-                title: const Text("عطلة دينية أو وطنية", style: TextStyle(color: AppColors.textPrimary, fontSize: 13.5)),
+                title: Text("عطلة دينية أو وطنية".t, style: TextStyle(color: AppColors.textPrimary, fontSize: 13.5)),
                 value: holiday,
                 onChanged: (v) => setSheet(() => holiday = v),
               ),
               const SizedBox(height: 8),
               SizedBox(
                 width: double.infinity,
-                child: FilledButton(onPressed: () => Navigator.of(ctx).pop(true), child: const Text("تطبيق")),
+                child: FilledButton(onPressed: () => Navigator.of(ctx).pop(true), child: Text("تطبيق".t)),
               ),
             ],
           ),
@@ -232,7 +233,7 @@ class _AttendanceScreenState extends ConsumerState<AttendanceScreen> {
     });
   }
 
-  String _m(double v) => "${v.toStringAsFixed(3)} د.ل";
+  String _m(double v) => "{0} د.ل".tf([v.toStringAsFixed(3)]);
 
   @override
   Widget build(BuildContext context) {
@@ -242,8 +243,8 @@ class _AttendanceScreenState extends ConsumerState<AttendanceScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text("حساب الحضور والغياب"),
-        actions: [IconButton(tooltip: "دليل المعدلات", icon: const Icon(Icons.menu_book_outlined), onPressed: () => context.push(AppRoutes.ratesGuide))],
+        title: Text("حساب الحضور والغياب".t),
+        actions: [IconButton(tooltip: "دليل المعدلات".t, icon: const Icon(Icons.menu_book_outlined), onPressed: () => context.push(AppRoutes.ratesGuide))],
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
@@ -253,7 +254,7 @@ class _AttendanceScreenState extends ConsumerState<AttendanceScreen> {
               children: [
                 IconButton(onPressed: () => _shiftMonth(1), icon: const Icon(Icons.chevron_right)),
                 Expanded(
-                  child: Text("${_months[_month - 1]} $_year", textAlign: TextAlign.center, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
+                  child: Text("${_months[_month - 1]} $_year", textAlign: TextAlign.center, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
                 ),
                 IconButton(onPressed: () => _shiftMonth(-1), icon: const Icon(Icons.chevron_left)),
               ],
@@ -262,7 +263,7 @@ class _AttendanceScreenState extends ConsumerState<AttendanceScreen> {
             Text(
               _profile == null
                   ? "..."
-                  : "${_profile!.fullNameAr} · ${_profile!.siteType == "port" ? "موانئ بحرية" : "حقول برية"} · ${_profile!.isDaily ? "يومي" : "وردية"}",
+                  : "${AppLocale.pick(_profile!.fullNameAr, _profile!.fullNameEn)} · ${_profile!.siteType == "port" ? "موانئ بحرية".t : "حقول برية".t} · ${_profile!.isDaily ? "يومي".t : "وردية".t}",
               textAlign: TextAlign.center,
               style: TextStyle(color: AppColors.textSecondary, fontSize: 12.5),
             ),
@@ -271,20 +272,20 @@ class _AttendanceScreenState extends ConsumerState<AttendanceScreen> {
               child: TextButton.icon(
                 onPressed: () => context.push(AppRoutes.editProfile).then((_) => _init()),
                 icon: const Icon(Icons.edit_outlined, size: 18),
-                label: const Text("تعديل بيانات الراتب من الملف الشخصي"),
+                label: Text("تعديل بيانات الراتب من الملف الشخصي".t),
               ),
             ),
           ]),
           const SizedBox(height: 12),
           _card(children: [
-            const Text("الساعات الدائمة لـ D/N", style: TextStyle(color: AppColors.textSecondary, fontSize: 12.5)),
+            Text("الساعات الدائمة لـ D/N".t, style: TextStyle(color: AppColors.textSecondary, fontSize: 12.5)),
             const SizedBox(height: 6),
             Wrap(
               spacing: 8,
               children: [
                 for (final h in const [0, 2, 4])
                   ChoiceChip(
-                    label: Text(h == 0 ? "بدون" : "$h ساعات"),
+                    label: Text(h == 0 ? "بدون".t : "{0} ساعات".tf([h])),
                     selected: _defaultExtra == h,
                     onSelected: (_) => setState(() => _defaultExtra = h),
                   ),
@@ -293,28 +294,28 @@ class _AttendanceScreenState extends ConsumerState<AttendanceScreen> {
             const SizedBox(height: 10),
             Row(
               children: [
-                const Expanded(child: Text("أيام رمضان 150% (كل يوم 7 ساعات)", style: TextStyle(color: AppColors.textPrimary, fontSize: 13))),
+                Expanded(child: Text("أيام رمضان 150% (كل يوم 7 ساعات)".t, style: TextStyle(color: AppColors.textPrimary, fontSize: 13))),
                 IconButton(onPressed: _ramadan > 0 ? () => setState(() => _ramadan--) : null, icon: const Icon(Icons.remove_circle_outline)),
-                Text("$_ramadan", style: const TextStyle(fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
+                Text("$_ramadan", style: TextStyle(fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
                 IconButton(onPressed: _ramadan < 30 ? () => setState(() => _ramadan++) : null, icon: const Icon(Icons.add_circle_outline)),
               ],
             ),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
-              title: const Text("احتساب ساعات 150%", style: TextStyle(color: AppColors.textPrimary, fontSize: 13.5)),
+              title: Text("احتساب ساعات 150%".t, style: TextStyle(color: AppColors.textPrimary, fontSize: 13.5)),
               value: _enable150,
               onChanged: (v) => setState(() => _enable150 = v),
             ),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
-              title: const Text("احتساب ساعات 200%", style: TextStyle(color: AppColors.textPrimary, fontSize: 13.5)),
+              title: Text("احتساب ساعات 200%".t, style: TextStyle(color: AppColors.textPrimary, fontSize: 13.5)),
               value: _enable200,
               onChanged: (v) => setState(() => _enable200 = v),
             ),
           ]),
           const SizedBox(height: 12),
           _card(children: [
-            const Text("جدول أيام الشهر (اضغط على اليوم لتحديد الرمز)", style: TextStyle(color: AppColors.textSecondary, fontSize: 12.5)),
+            Text("جدول أيام الشهر (اضغط على اليوم لتحديد الرمز)".t, style: TextStyle(color: AppColors.textSecondary, fontSize: 12.5)),
             const SizedBox(height: 10),
             _weekHeader(),
             const SizedBox(height: 6),
@@ -323,53 +324,53 @@ class _AttendanceScreenState extends ConsumerState<AttendanceScreen> {
             Wrap(spacing: 12, runSpacing: 6, children: const [
               _Legend(AppColors.primaryBlue, "150%"),
               _Legend(AppColors.sirteRed, "200%"),
-              _Legend(AppColors.successGreen, "بدون ساعات"),
-              _Legend(AppColors.leaveDot, "إجازة"),
-              _Legend(AppColors.goldFlame, "إطار ذهبي: عطلة في الموانئ"),
+              _Legend(AppColors.successGreen, "بدون ساعات".t),
+              _Legend(AppColors.leaveDot, "إجازة".t),
+              _Legend(AppColors.goldFlame, "إطار ذهبي: عطلة في الموانئ".t),
             ]),
             const SizedBox(height: 12),
             Row(
               children: [
-                Expanded(child: FilledButton.icon(onPressed: _saving ? null : _saveFillC, icon: const Icon(Icons.save_outlined), label: const Text("حفظ وتعبئة الفارغ بـ C"))),
+                Expanded(child: FilledButton.icon(onPressed: _saving ? null : _saveFillC, icon: const Icon(Icons.save_outlined), label: Text("حفظ وتعبئة الفارغ بـ C".t))),
                 const SizedBox(width: 8),
-                OutlinedButton(onPressed: () => setState(() { _entries.clear(); _holidays.clear(); }), child: const Text("مسح")),
+                OutlinedButton(onPressed: () => setState(() { _entries.clear(); _holidays.clear(); }), child: Text("مسح".t)),
               ],
             ),
           ]),
           const SizedBox(height: 12),
           _card(children: [
-            const _Title("تقسيم الأيام والساعات"),
-            _row("أيام بدون ساعات", "${s.daysNoHours}"),
-            _row("أيام 150%", "${s.days150}"),
-            _row("أيام 200%", "${s.days200}"),
-            _row("ساعات 150%", "${s.hours150}${_ramadan > 0 ? " + ${_ramadan * 7} رمضان" : ""}"),
-            _row("ساعات 200%", "${s.hours200}"),
-            _row("إجمالي الأيام", "${s.totalDays}", bold: true),
-            const Divider(color: AppColors.divider),
-            _row("التغير في رصيد الإجازة الحقلية", "${s.fieldLeaveChange > 0 ? "+" : ""}${s.fieldLeaveChange} يوم", bold: true),
-            _row("إجازات سنوية (V) هذا الشهر", "${s.annualLeaveUsed}"),
-            _row("إجازات حقلية (C)", "${s.leaveDays}"),
+            _Title("تقسيم الأيام والساعات".t),
+            _row("أيام بدون ساعات".t, "${s.daysNoHours}"),
+            _row("أيام 150%".t, "${s.days150}"),
+            _row("أيام 200%".t, "${s.days200}"),
+            _row("ساعات 150%".t, "${s.hours150}${_ramadan > 0 ? " + ${_ramadan * 7} رمضان" : ""}"),
+            _row("ساعات 200%".t, "${s.hours200}"),
+            _row("إجمالي الأيام".t, "${s.totalDays}", bold: true),
+            Divider(color: AppColors.divider),
+            _row("التغير في رصيد الإجازة الحقلية".t, "{0}{1} يوم".tf([s.fieldLeaveChange > 0 ? "+" : "", s.fieldLeaveChange]), bold: true),
+            _row("إجازات سنوية (V) هذا الشهر".t, "${s.annualLeaveUsed}"),
+            _row("إجازات حقلية (C)".t, "${s.leaveDays}"),
           ]),
           const SizedBox(height: 12),
           _card(children: [
-            const _Title("الحساب المالي"),
-            _row("علاوة المنطقة اليومية", _m(p.dailyArea)),
-            _row("علاوة المنطقة الإجمالية", _m(p.areaTotal)),
-            _row("قيمة ساعات 150%", _m(p.value150)),
-            _row("قيمة ساعات 200%", _m(p.value200)),
-            _row("إجمالي الإضافات", _m(p.totalAdditions), bold: true),
-            const Divider(color: AppColors.divider),
-            _row("التأمينات الاجتماعية 5.125%", _m(p.socialSecurity)),
-            _row("التضامن الاجتماعي 1%", _m(p.solidarity)),
-            _row("ضريبة الدخل: الشريحة 5%", _m(p.tax1)),
-            _row("ضريبة الدخل: الشريحة 10%", _m(p.tax2)),
-            _row("الإعفاء الشخصي", _m(p.exemption)),
-            const Divider(color: AppColors.divider),
-            _row("الصافي التقديري", _m(p.net), bold: true),
+            _Title("الحساب المالي".t),
+            _row("علاوة المنطقة اليومية".t, _m(p.dailyArea)),
+            _row("علاوة المنطقة الإجمالية".t, _m(p.areaTotal)),
+            _row("قيمة ساعات 150%".t, _m(p.value150)),
+            _row("قيمة ساعات 200%".t, _m(p.value200)),
+            _row("إجمالي الإضافات".t, _m(p.totalAdditions), bold: true),
+            Divider(color: AppColors.divider),
+            _row("التأمينات الاجتماعية 5.125%".t, _m(p.socialSecurity)),
+            _row("التضامن الاجتماعي 1%".t, _m(p.solidarity)),
+            _row("ضريبة الدخل: الشريحة 5%".t, _m(p.tax1)),
+            _row("ضريبة الدخل: الشريحة 10%".t, _m(p.tax2)),
+            _row("الإعفاء الشخصي".t, _m(p.exemption)),
+            Divider(color: AppColors.divider),
+            _row("الصافي التقديري".t, _m(p.net), bold: true),
           ]),
           const SizedBox(height: 10),
-          const Text(
-            "حسابات تقديرية وفق منطق دليل المعدلات، وقد تختلف عن الكشف الرسمي. راجع اللوائح الداخلية قبل الاعتماد.",
+          Text(
+            "حسابات تقديرية وفق منطق دليل المعدلات، وقد تختلف عن الكشف الرسمي. راجع اللوائح الداخلية قبل الاعتماد.".t,
             style: TextStyle(color: AppColors.textMuted, fontSize: 11.5),
           ),
         ],
@@ -378,10 +379,10 @@ class _AttendanceScreenState extends ConsumerState<AttendanceScreen> {
   }
 
   Widget _weekHeader() {
-    const names = ["سبت", "أحد", "إثن", "ثلا", "أرب", "خمي", "جمع"];
+    final names = ["سبت".t, "أحد".t, "إثن".t, "ثلا".t, "أرب".t, "خمي".t, "جمع".t];
     return Row(
       children: names
-          .map((n) => Expanded(child: Center(child: Text(n, style: const TextStyle(color: AppColors.textMuted, fontSize: 11.5)))))
+          .map((n) => Expanded(child: Center(child: Text(n, style: TextStyle(color: AppColors.textMuted, fontSize: 11.5)))))
           .toList(growable: false),
     );
   }
@@ -432,11 +433,11 @@ class _AttendanceScreenState extends ConsumerState<AttendanceScreen> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Text("$day", style: const TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+            Text("$day", style: TextStyle(fontSize: 11, color: AppColors.textSecondary)),
             const SizedBox(height: 2),
             Text(
               r.label.isEmpty ? "·" : r.label,
-              style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800, color: AppColors.textPrimary),
+              style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800, color: AppColors.textPrimary),
             ),
           ],
         ),
@@ -465,7 +466,7 @@ class _AttendanceScreenState extends ConsumerState<AttendanceScreen> {
         padding: const EdgeInsets.symmetric(vertical: 4),
         child: Row(
           children: [
-            Expanded(child: Text(k, style: const TextStyle(color: AppColors.textSecondary, fontSize: 13))),
+            Expanded(child: Text(k, style: TextStyle(color: AppColors.textSecondary, fontSize: 13))),
             Text(v, style: TextStyle(color: AppColors.textPrimary, fontSize: 13.5, fontWeight: bold ? FontWeight.w800 : FontWeight.w600)),
           ],
         ),
@@ -478,7 +479,7 @@ class _Title extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.only(bottom: 6),
-        child: Text(text, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
+        child: Text(text, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
       );
 }
 
@@ -492,7 +493,7 @@ class _Legend extends StatelessWidget {
         children: [
           Container(width: 10, height: 10, decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(3))),
           const SizedBox(width: 5),
-          Text(text, style: const TextStyle(color: AppColors.textMuted, fontSize: 11.5)),
+          Text(text, style: TextStyle(color: AppColors.textMuted, fontSize: 11.5)),
         ],
       );
 }

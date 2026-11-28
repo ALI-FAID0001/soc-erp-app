@@ -33,8 +33,8 @@ class ProfileScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text("الملف الشخصي"),
-        actions: [IconButton(tooltip: "تعديل", icon: const Icon(Icons.edit_outlined), onPressed: () => context.push(AppRoutes.editProfile).then((_) => ref.invalidate(syncStateProvider)))],
+        title: Text("الملف الشخصي".t),
+        actions: [IconButton(tooltip: "تعديل".t, icon: const Icon(Icons.edit_outlined), onPressed: () => context.push(AppRoutes.editProfile).then((_) => ref.invalidate(syncStateProvider)))],
       ),
       body: FutureBuilder<_ProfilePageData?>(
         future: _loadData(ref),
@@ -44,8 +44,8 @@ class ProfileScreen extends ConsumerWidget {
           }
           final data = snapshot.data;
           if (data == null) {
-            return const Center(
-              child: Padding(padding: EdgeInsets.all(24), child: Text("تعذّر تحميل بيانات الملف الشخصي.\nتأكد من الاتصال بالإنترنت لمزامنة بياناتك أول مرة.", textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary))),
+            return Center(
+              child: Padding(padding: EdgeInsets.all(24), child: Text("تعذّر تحميل بيانات الملف الشخصي.\nتأكد من الاتصال بالإنترنت لمزامنة بياناتك أول مرة.".t, textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary))),
             );
           }
           final employee = data.employee;
@@ -59,15 +59,15 @@ class ProfileScreen extends ConsumerWidget {
                   padding: const EdgeInsets.all(20),
                   child: Column(
                     children: [
-                      const CircleAvatar(radius: 36, backgroundColor: AppColors.surfaceLight, child: Icon(Icons.person, size: 40, color: AppColors.textSecondary)),
+                      CircleAvatar(radius: 36, backgroundColor: AppColors.surfaceLight, child: Icon(Icons.person, size: 40, color: AppColors.textSecondary)),
                       const SizedBox(height: 12),
                       Text(AppLocale.pick(employee.fullNameAr, employee.fullNameEn), style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
-                      Text(AppLocale.isEnglish ? employee.fullNameAr : employee.fullNameEn, style: const TextStyle(fontSize: 13, color: AppColors.textSecondary)),
+                      Text(AppLocale.isEnglish ? employee.fullNameAr : employee.fullNameEn, style: TextStyle(fontSize: 13, color: AppColors.textSecondary)),
                       const SizedBox(height: 10),
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
                         decoration: BoxDecoration(color: AppColors.surfaceLight, borderRadius: BorderRadius.circular(20)),
-                        child: Text("رقم الموظف : ${employee.employeeId}", style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                        child: Text("رقم الموظف : {0}".tf([employee.employeeId]), style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
                       ),
                     ],
                   ),
@@ -75,37 +75,37 @@ class ProfileScreen extends ConsumerWidget {
               ),
               const SizedBox(height: 16),
               _InfoSectionCard(
-                titleAr: "معلومات الوظيفة",
+                titleAr: "معلومات الوظيفة".t,
                 rows: [
-                  _InfoRow(labelAr: "الرقم الوطني", labelEn: "National ID", value: _maskNationalId(employee.nationalId)),
-                  _InfoRow(labelAr: "المسمى الوظيفي", labelEn: "Job Title", value: employee.jobTitle.isEmpty ? "—" : employee.jobTitle),
-                  _InfoRow(labelAr: "القسم", labelEn: "Department", value: employee.department),
-                  _InfoRow(labelAr: "نظام العمل", labelEn: "Work System", value: employee.system == "daily" ? "يومي (Daily)" : "وردية (Shift)"),
-                  _InfoRow(labelAr: "موقع العمل", labelEn: "Work Site", value: employee.siteType == "port" ? "موانئ بحرية" : "حقول برية"),
-                  _InfoRow(labelAr: "الحالة الاجتماعية", labelEn: "Marital Status", value: _marital(employee.maritalStatus)),
-                  _InfoRow(labelAr: "تاريخ الانضمام", labelEn: "Join Date", value: _formatDate(employee.joinDate)),
+                  _InfoRow(labelAr: "الرقم الوطني".t, labelEn: "National ID", value: _maskNationalId(employee.nationalId)),
+                  _InfoRow(labelAr: "المسمى الوظيفي".t, labelEn: "Job Title", value: employee.jobTitle.isEmpty ? "—" : employee.jobTitle),
+                  _InfoRow(labelAr: "القسم".t, labelEn: "Department", value: employee.department),
+                  _InfoRow(labelAr: "نظام العمل".t, labelEn: "Work System", value: employee.system == "daily" ? "يومي (Daily)".t : "وردية (Shift)".t),
+                  _InfoRow(labelAr: "موقع العمل".t, labelEn: "Work Site", value: employee.siteType == "port" ? "موانئ بحرية".t : "حقول برية".t),
+                  _InfoRow(labelAr: "الحالة الاجتماعية".t, labelEn: "Marital Status", value: _marital(employee.maritalStatus)),
+                  _InfoRow(labelAr: "تاريخ الانضمام".t, labelEn: "Join Date", value: _formatDate(employee.joinDate)),
                 ],
               ),
               const SizedBox(height: 16),
               _InfoSectionCard(
-                titleAr: "البيانات الأساسية",
+                titleAr: "البيانات الأساسية".t,
                 rows: [
-                  _InfoRow(labelAr: "الراتب الأساسي", labelEn: "Basic Salary", value: "${employee.basicSalary.toStringAsFixed(3)} د.ل"),
-                  _InfoRow(labelAr: "بدل الإنتاج", labelEn: "Production Allowance", value: "${employee.productivityBonus.toStringAsFixed(3)} د.ل"),
-                  _InfoRow(labelAr: "بدل المنطقة اليومي", labelEn: "Daily Area Allowance", value: employee.areaAllowance > 0 ? "${employee.areaAllowance.toStringAsFixed(0)} د.ل" : "تلقائي"),
-                  _InfoRow(labelAr: "علاوة التميز", labelEn: "Excellence Allowance", value: "${employee.excellenceAllowance.toStringAsFixed(3)} د.ل"),
-                  _InfoRow(labelAr: "أيام الإجازة السنوية", labelEn: "Annual Leave Days", value: employee.annualLeaveDays.toStringAsFixed(0)),
+                  _InfoRow(labelAr: "الراتب الأساسي".t, labelEn: "Basic Salary", value: "{0} د.ل".tf([employee.basicSalary.toStringAsFixed(3)])),
+                  _InfoRow(labelAr: "بدل الإنتاج".t, labelEn: "Production Allowance", value: "{0} د.ل".tf([employee.productivityBonus.toStringAsFixed(3)])),
+                  _InfoRow(labelAr: "بدل المنطقة اليومي".t, labelEn: "Daily Area Allowance", value: employee.areaAllowance > 0 ? "{0} د.ل".tf([employee.areaAllowance.toStringAsFixed(0)]) : "تلقائي"),
+                  _InfoRow(labelAr: "علاوة التميز".t, labelEn: "Excellence Allowance", value: "{0} د.ل".tf([employee.excellenceAllowance.toStringAsFixed(3)])),
+                  _InfoRow(labelAr: "أيام الإجازة السنوية".t, labelEn: "Annual Leave Days", value: employee.annualLeaveDays.toStringAsFixed(0)),
                 ],
               ),
               const SizedBox(height: 16),
               _InfoSectionCard(
-                titleAr: "معلومات الراتب",
+                titleAr: "معلومات الراتب".t,
                 rows: salary == null
-                    ? [const _InfoRow(labelAr: "لا توجد بيانات لهذا الشهر بعد", labelEn: "", value: "")]
+                    ? [_InfoRow(labelAr: "لا توجد بيانات لهذا الشهر بعد".t, labelEn: "", value: "")]
                     : [
-                        _InfoRow(labelAr: "الراتب الأساسي", labelEn: "Basic Salary", value: "${salary.basicSalary.toStringAsFixed(3)} د.ل"),
-                        _InfoRow(labelAr: "علاوة المنطقة", labelEn: "Area Allowance", value: "${salary.areaAllowance.toStringAsFixed(3)} د.ل"),
-                        _InfoRow(labelAr: "العلاوات الأخرى", labelEn: "Other Allowances", value: "${salary.otherAllowances.toStringAsFixed(3)} د.ل"),
+                        _InfoRow(labelAr: "الراتب الأساسي".t, labelEn: "Basic Salary", value: "{0} د.ل".tf([salary.basicSalary.toStringAsFixed(3)])),
+                        _InfoRow(labelAr: "علاوة المنطقة".t, labelEn: "Area Allowance", value: "{0} د.ل".tf([salary.areaAllowance.toStringAsFixed(3)])),
+                        _InfoRow(labelAr: "العلاوات الأخرى".t, labelEn: "Other Allowances", value: "{0} د.ل".tf([salary.otherAllowances.toStringAsFixed(3)])),
                       ],
               ),
               const SizedBox(height: 80),
@@ -119,11 +119,11 @@ class ProfileScreen extends ConsumerWidget {
   String _marital(String v) {
     switch (v) {
       case "marriedNoDependents":
-        return "متزوج لا يعول";
+        return "متزوج لا يعول".t;
       case "marriedWithDependents":
-        return "متزوج يعول";
+        return "متزوج يعول".t;
       default:
-        return "أعزب";
+        return "أعزب".t;
     }
   }
 

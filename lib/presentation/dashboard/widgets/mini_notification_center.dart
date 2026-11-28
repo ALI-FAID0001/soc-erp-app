@@ -1,3 +1,4 @@
+import "../../../core/i18n/app_locale.dart";
 import "package:flutter/material.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:go_router/go_router.dart";
@@ -20,9 +21,9 @@ class MiniNotificationCenter extends ConsumerWidget {
           children: [
             Row(
               children: [
-                const Text("مركز الإشعارات", style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+                Text("مركز الإشعارات".t, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
                 const Spacer(),
-                TextButton(onPressed: () => context.push(AppRoutes.notifications), child: const Text("عرض الكل")),
+                TextButton(onPressed: () => context.push(AppRoutes.notifications), child: Text("عرض الكل".t)),
               ],
             ),
             StreamBuilder(
@@ -30,12 +31,12 @@ class MiniNotificationCenter extends ConsumerWidget {
               builder: (context, snapshot) {
                 final items = snapshot.data?.take(3).toList() ?? [];
                 if (items.isEmpty) {
-                  return const Padding(
+                  return Padding(
                     padding: EdgeInsets.symmetric(vertical: 12),
-                    child: Text("لا توجد إشعارات جديدة", style: TextStyle(color: AppColors.textMuted)),
+                    child: Text("لا توجد إشعارات جديدة".t, style: TextStyle(color: AppColors.textMuted)),
                   );
                 }
-                return Column(children: items.map((n) => _NotificationRow(title: n.titleAr, isRead: n.isRead, icon: _iconForCategory(n.category))).toList());
+                return Column(children: items.map((n) => _NotificationRow(title: AppLocale.pick(n.titleAr, n.titleEn), isRead: n.isRead, icon: _iconForCategory(n.category))).toList());
               },
             ),
           ],
@@ -71,7 +72,7 @@ class _NotificationRow extends StatelessWidget {
           Icon(icon, size: 20, color: isRead ? AppColors.textMuted : AppColors.primaryBlueLight),
           const SizedBox(width: 10),
           Expanded(child: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, fontWeight: isRead ? FontWeight.w400 : FontWeight.w700))),
-          const Icon(Icons.chevron_left, size: 18, color: AppColors.textMuted),
+          Icon(Icons.chevron_left, size: 18, color: AppColors.textMuted),
         ],
       ),
     );

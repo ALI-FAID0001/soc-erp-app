@@ -112,7 +112,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
                   style: TextStyle(color: AppColors.textSecondary, fontSize: 13, height: 1.7),
                 ),
                 const SizedBox(height: 28),
-                const SizedBox(
+                SizedBox(
                   width: 120,
                   child: ClipRRect(
                     borderRadius: BorderRadius.all(Radius.circular(8)),

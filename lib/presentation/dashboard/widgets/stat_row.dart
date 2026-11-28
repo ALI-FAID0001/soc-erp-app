@@ -1,3 +1,4 @@
+import "../../../core/i18n/app_locale.dart";
 import "package:flutter/material.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "../../../core/constants/app_colors.dart";
@@ -26,11 +27,11 @@ class StatRow extends ConsumerWidget {
 
         return Row(
           children: [
-            Expanded(child: _StatCard(titleAr: "أيام الوردية", value: show(count("shift")), dotColor: AppColors.shiftDot)),
+            Expanded(child: _StatCard(titleAr: "أيام الوردية".t, value: show(count("shift")), dotColor: AppColors.shiftDot)),
             const SizedBox(width: 10),
-            Expanded(child: _StatCard(titleAr: "أيام T", value: show(count("tDay")), dotColor: AppColors.tDaysDot)),
+            Expanded(child: _StatCard(titleAr: "أيام T".t, value: show(count("tDay")), dotColor: AppColors.tDaysDot)),
             const SizedBox(width: 10),
-            Expanded(child: _StatCard(titleAr: "الإجازات", value: show(count("leave")), dotColor: AppColors.leaveDot)),
+            Expanded(child: _StatCard(titleAr: "الإجازات".t, value: show(count("leave")), dotColor: AppColors.leaveDot)),
           ],
         );
       },
@@ -56,12 +57,12 @@ class _StatCard extends StatelessWidget {
               children: [
                 Container(width: 8, height: 8, decoration: BoxDecoration(color: dotColor, shape: BoxShape.circle)),
                 const SizedBox(width: 6),
-                Flexible(child: Text(titleAr, textAlign: TextAlign.center, style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary))),
+                Flexible(child: Text(titleAr, textAlign: TextAlign.center, style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary))),
               ],
             ),
             const SizedBox(height: 8),
             Text(value, style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800)),
-            const Text("يوم", style: TextStyle(fontSize: 12, color: AppColors.textMuted)),
+            Text("يوم".t, style: TextStyle(fontSize: 12, color: AppColors.textMuted)),
           ],
         ),
       ),
