@@ -8,6 +8,8 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
@@ -49,6 +51,13 @@ jobs:
           name: soc-erp-apk
           path: build/app/outputs/flutter-apk/app-release.apk
           retention-days: 30
+
+      - name: Publish APK as a GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp build/app/outputs/flutter-apk/app-release.apk SOC_ERP.apk
+          gh release create "v${{ github.run_number }}" SOC_ERP.apk --title "S.O.C ERP v${{ github.run_number }}" --notes "نسخة تجريبية (بيانات وهمية: موظف 1001 / كلمة المرور 123456)"
 
   ios:
     # اختياري: تجميع iOS بدون توقيع للتأكد من سلامة الكود فقط. التثبيت على آيفون يحتاج حساب مطوّر من آبل.
