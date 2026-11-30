@@ -159,6 +159,13 @@ class LocalApiService implements ApiService {
   }
 
   @override
+  Future<void> deleteAccount(String employeeId) async {
+    if (_isDemo(employeeId)) return;
+    await SecureStorageService.deleteValue(_key(employeeId));
+    await SecureStorageService.deleteValue(_lockKey(employeeId));
+  }
+
+  @override
   Future<void> changePassword({required String employeeId, required String currentPassword, required String newPassword}) async {
     if (_isDemo(employeeId)) return _demo.changePassword(employeeId: employeeId, currentPassword: currentPassword, newPassword: newPassword);
     final acct = await _require(employeeId);

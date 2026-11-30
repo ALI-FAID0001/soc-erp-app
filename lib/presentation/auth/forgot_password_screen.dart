@@ -1,11 +1,47 @@
 import "../../core/i18n/app_locale.dart";
 import "package:flutter/material.dart";
+import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:go_router/go_router.dart";
+import "../../core/router/app_router.dart";
+import "../providers/data_providers.dart";
 
 import "../../core/constants/app_colors.dart";
 
-class ForgotPasswordScreen extends StatelessWidget {
+class ForgotPasswordScreen extends ConsumerStatefulWidget {
   const ForgotPasswordScreen({super.key});
+
+  @override
+  ConsumerState<ForgotPasswordScreen> createState() => _ForgotPasswordScreenState();
+}
+
+class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
+  final _id = TextEditingController();
+
+  @override
+  void dispose() {
+    _id.dispose();
+    super.dispose();
+  }
+
+  Future<void> _reset() async {
+    final id = _id.text.trim();
+    if (id.isEmpty) return;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: Text("حذف الحساب من هذا الجهاز".t),
+        content: Text("سيتم حذف الحساب وكل أيام الحضور المحفوظة له نهائيًا، ثم تنشئ حسابًا جديدًا بنفس الرقم الوظيفي. لا يمكن التراجع.".t),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(c, false), child: Text("إلغاء".t)),
+          FilledButton(style: FilledButton.styleFrom(backgroundColor: AppColors.dangerRedDark), onPressed: () => Navigator.pop(c, true), child: Text("حذف".t)),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    await ref.read(apiServiceProvider).deleteAccount(id);
+    if (!mounted) return;
+    context.go(AppRoutes.register);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -38,7 +74,7 @@ class ForgotPasswordScreen extends StatelessWidget {
           ),
           const SizedBox(height: 10),
           Text(
-            "لأسباب أمنية لا يمكن تغيير كلمة المرور المنسية من داخل التطبيق.".t,
+            "حسابك محفوظ على هذا الجهاز فقط، ولا يمكن استرجاع كلمة المرور المنسية.".t,
             textAlign: TextAlign.center,
             style: TextStyle(fontSize: 14, color: AppColors.textSecondary, height: 1.7),
           ),
@@ -49,17 +85,21 @@ class ForgotPasswordScreen extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _Step(number: "1", text: "تواصل مع قسم الموارد البشرية أو تقنية المعلومات في الشركة.".t),
+                  _Step(number: "1", text: "اكتب رقمك الوظيفي في الحقل أدناه.".t),
                   SizedBox(height: 12),
-                  _Step(number: "2", text: "اذكر رقمك الوظيفي وتحقق من هويتك.".t),
+                  _Step(number: "2", text: "احذف الحساب من هذا الجهاز (تُحذف بياناته المحفوظة).".t),
                   SizedBox(height: 12),
-                  _Step(number: "3", text: "ستحصل على كلمة مرور مؤقتة، ثم غيّرها من الإعدادات بعد الدخول.".t),
+                  _Step(number: "3", text: "أنشئ حسابًا جديدًا بنفس الرقم الوظيفي وكلمة مرور جديدة.".t),
                 ],
               ),
             ),
           ),
           const SizedBox(height: 24),
-          ElevatedButton(onPressed: () => context.pop(), child: Text("العودة لتسجيل الدخول".t)),
+          TextField(controller: _id, keyboardType: TextInputType.number, decoration: InputDecoration(labelText: "الرقم الوظيفي".t)),
+          const SizedBox(height: 12),
+          FilledButton(style: FilledButton.styleFrom(backgroundColor: AppColors.dangerRedDark), onPressed: _reset, child: Text("حذف الحساب وإنشاء حساب جديد".t)),
+          const SizedBox(height: 8),
+          TextButton(onPressed: () => context.pop(), child: Text("العودة لتسجيل الدخول".t)),
         ],
       ),
     );

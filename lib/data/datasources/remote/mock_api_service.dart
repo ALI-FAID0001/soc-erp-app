@@ -23,6 +23,9 @@ class MockApiService implements ApiService {
   }
 
   @override
+  Future<void> deleteAccount(String employeeId) async {}
+
+  @override
   Future<void> changePassword({required String employeeId, required String currentPassword, required String newPassword}) async {
     await _simulateDelay();
     if (currentPassword != demoPassword) {

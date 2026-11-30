@@ -6,6 +6,9 @@ import "../../../domain/attendance/attendance_data.dart";
 abstract class ApiService {
   Future<String> login(String employeeId, String password);
 
+  /// حذف الحساب من هذا الجهاز (استعادة الوصول عند نسيان كلمة المرور).
+  Future<void> deleteAccount(String employeeId);
+
   Future<void> changePassword({
     required String employeeId,
     required String currentPassword,

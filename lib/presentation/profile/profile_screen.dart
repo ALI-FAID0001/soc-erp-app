@@ -93,7 +93,7 @@ class ProfileScreen extends ConsumerWidget {
                 rows: [
                   _InfoRow(labelAr: "الراتب الأساسي".t, labelEn: "Basic Salary", value: "{0} د.ل".tf([employee.basicSalary.toStringAsFixed(3)])),
                   _InfoRow(labelAr: "بدل الإنتاج".t, labelEn: "Production Allowance", value: "{0} د.ل".tf([employee.productivityBonus.toStringAsFixed(3)])),
-                  _InfoRow(labelAr: "بدل المنطقة اليومي".t, labelEn: "Daily Area Allowance", value: employee.areaAllowance > 0 ? "{0} د.ل".tf([employee.areaAllowance.toStringAsFixed(0)]) : "تلقائي"),
+                  _InfoRow(labelAr: "بدل المنطقة اليومي".t, labelEn: "Daily Area Allowance", value: employee.areaAllowance > 0 ? "{0} د.ل".tf([employee.areaAllowance.toStringAsFixed(0)]) : "تلقائي".t),
                   _InfoRow(labelAr: "علاوة التميز".t, labelEn: "Excellence Allowance", value: "{0} د.ل".tf([employee.excellenceAllowance.toStringAsFixed(3)])),
                   _InfoRow(labelAr: "أيام الإجازة السنوية".t, labelEn: "Annual Leave Days", value: employee.annualLeaveDays.toStringAsFixed(0)),
                 ],

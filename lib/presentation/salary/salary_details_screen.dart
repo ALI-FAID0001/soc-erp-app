@@ -145,10 +145,10 @@ class _SummaryTab extends StatelessWidget {
           decoration: BoxDecoration(gradient: AppColors.heroGradient, borderRadius: BorderRadius.circular(20)),
           child: Column(
             children: [
-              Text("الصافي النهائي\nNet Salary".t, textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+              Text("الصافي النهائي\nNet Salary".t, textAlign: TextAlign.center, style: const TextStyle(fontSize: 12, color: Color(0xCCFFFFFF))),
               const SizedBox(height: 6),
               Text("{0} د.ل".tf([salary.netSalary.toStringAsFixed(3)]), style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w800, color: Colors.white)),
-              Text("LYD", style: TextStyle(fontSize: 12.5, color: AppColors.textMuted)),
+              const Text("LYD", style: TextStyle(fontSize: 12.5, color: Color(0xCCFFFFFF))),
             ],
           ),
         ),

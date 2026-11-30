@@ -39,6 +39,9 @@ class DioApiService implements ApiService {
   }
 
   @override
+  Future<void> deleteAccount(String employeeId) async => throw UnsupportedError("deleteAccount is local-only");
+
+  @override
   Future<void> changePassword({required String employeeId, required String currentPassword, required String newPassword}) async {
     await _dio.post("/auth/change-password", data: {
       "employee_id": employeeId,
