@@ -262,6 +262,8 @@ const Map<String, String> enStrings = {
   "يومي": "Daily",
   "يومي (Daily)": "Daily",
   "يونيو": "June",
+  "محاولات كثيرة خاطئة، حاول لاحقًا": "Too many failed attempts, try again later",
+  "كلمة المرور 8 أحرف على الأقل وتحتوي حرفًا ورقمًا": "Password must be at least 8 characters with a letter and a number",
   "تعذّر اختيار الصورة": "Could not pick the photo",
   "اختيار صورة": "Choose photo",
 };

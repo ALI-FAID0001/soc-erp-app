@@ -1,4 +1,5 @@
 import "dart:convert";
+import "dart:isolate";
 import "dart:math";
 import "package:crypto/crypto.dart";
 
@@ -21,7 +22,8 @@ class LocalApiService implements ApiService {
   final MockApiService _demo;
   static const _calc = AttendanceCalculator();
 
-  bool _isDemo(String id) => id.trim() == MockApiService.demoEmployeeId;
+  static const bool _demoEnabled = bool.fromEnvironment("ENABLE_DEMO", defaultValue: false);
+  bool _isDemo(String id) => _demoEnabled && id.trim() == MockApiService.demoEmployeeId;
 
   // ---------- التخزين ----------
   String _key(String id) => "acct_${id.trim()}";
@@ -35,13 +37,81 @@ class LocalApiService implements ApiService {
   Future<void> _save(String id, Map<String, dynamic> acct) =>
       SecureStorageService.writeValue(_key(id), jsonEncode(acct));
 
-  static String _hash(String salt, String password) {
+  static const int _pbkdf2Iterations = 60000;
+
+  /// PBKDF2-HMAC-SHA256 (يُنفَّذ في Isolate حتى لا يجمّد الواجهة).
+  static Future<String> _pbkdf2(String salt, String password, int iterations) {
+    return Isolate.run(() {
+      final hmac = Hmac(sha256, utf8.encode(password));
+      final saltBytes = utf8.encode(salt);
+      var u = hmac.convert([...saltBytes, 0, 0, 0, 1]).bytes;
+      final out = List<int>.from(u);
+      for (var i = 1; i < iterations; i++) {
+        u = hmac.convert(u).bytes;
+        for (var j = 0; j < out.length; j++) {
+          out[j] ^= u[j];
+        }
+      }
+      return base64UrlEncode(out);
+    });
+  }
+
+  /// الطريقة القديمة (للحسابات المنشأة قبل الترقية فقط).
+  static String _legacyHash(String salt, String password) {
     var digest = sha256.convert(utf8.encode("$salt:$password")).bytes;
     for (var i = 0; i < 5000; i++) {
       digest = sha256.convert([...digest, ...utf8.encode(salt)]).bytes;
     }
     return base64UrlEncode(digest);
   }
+
+  static bool _constEq(String a, String b) {
+    if (a.length != b.length) return false;
+    var r = 0;
+    for (var i = 0; i < a.length; i++) {
+      r |= a.codeUnitAt(i) ^ b.codeUnitAt(i);
+    }
+    return r == 0;
+  }
+
+  /// يتحقق من كلمة المرور، ويرقّي الحساب القديم إلى PBKDF2 عند النجاح.
+  Future<bool> _verify(String id, Map<String, dynamic> acct, String password) async {
+    final salt = acct["salt"] as String;
+    final stored = acct["hash"] as String;
+    if (acct["alg"] == "pbkdf2") {
+      return _constEq(await _pbkdf2(salt, password, (acct["iter"] as int?) ?? _pbkdf2Iterations), stored);
+    }
+    if (!_constEq(_legacyHash(salt, password), stored)) return false;
+    acct["hash"] = await _pbkdf2(salt, password, _pbkdf2Iterations);
+    acct["alg"] = "pbkdf2";
+    acct["iter"] = _pbkdf2Iterations;
+    await _save(id, acct);
+    return true;
+  }
+
+  // ---------- قفل المحاولات الخاطئة ----------
+  String _lockKey(String id) => "lock_${id.trim()}";
+
+  Future<void> _checkLock(String id) async {
+    final raw = await SecureStorageService.readValue(_lockKey(id));
+    if (raw == null) return;
+    final until = (jsonDecode(raw) as Map<String, dynamic>)["until"] as int? ?? 0;
+    if (DateTime.now().millisecondsSinceEpoch < until) throw Exception("429 locked");
+  }
+
+  Future<void> _recordFailure(String id) async {
+    final raw = await SecureStorageService.readValue(_lockKey(id));
+    var fails = raw == null ? 0 : ((jsonDecode(raw) as Map<String, dynamic>)["fails"] as int? ?? 0);
+    fails++;
+    var until = 0;
+    if (fails >= 5) {
+      final minutes = min(60, 1 << min(6, fails - 5)); // 1,2,4,8,... حتى ساعة
+      until = DateTime.now().add(Duration(minutes: minutes)).millisecondsSinceEpoch;
+    }
+    await SecureStorageService.writeValue(_lockKey(id), jsonEncode({"fails": fails, "until": until}));
+  }
+
+  Future<void> _clearFailures(String id) => SecureStorageService.deleteValue(_lockKey(id));
 
   static String _newSalt() {
     final r = Random.secure();
@@ -62,8 +132,13 @@ class LocalApiService implements ApiService {
     if (_isDemo(employeeId)) return _demo.login(employeeId, password);
     final acct = await _load(employeeId);
     if (acct == null) throw Exception("401 Unauthorized: unknown account");
-    final ok = _hash(acct["salt"] as String, password) == acct["hash"];
-    if (!ok) throw Exception("401 Unauthorized: invalid credentials");
+    await _checkLock(employeeId);
+    final ok = await _verify(employeeId.trim(), acct, password);
+    if (!ok) {
+      await _recordFailure(employeeId);
+      throw Exception("401 Unauthorized: invalid credentials");
+    }
+    await _clearFailures(employeeId);
     return "local_${DateTime.now().millisecondsSinceEpoch}";
   }
 
@@ -74,7 +149,9 @@ class LocalApiService implements ApiService {
     final salt = _newSalt();
     await _save(id, {
       "salt": salt,
-      "hash": _hash(salt, password),
+      "alg": "pbkdf2",
+      "iter": _pbkdf2Iterations,
+      "hash": await _pbkdf2(salt, password, _pbkdf2Iterations),
       "profile": profile.toJson(),
       "version": DateTime.now().millisecondsSinceEpoch,
       "months": <String, dynamic>{},
@@ -85,10 +162,17 @@ class LocalApiService implements ApiService {
   Future<void> changePassword({required String employeeId, required String currentPassword, required String newPassword}) async {
     if (_isDemo(employeeId)) return _demo.changePassword(employeeId: employeeId, currentPassword: currentPassword, newPassword: newPassword);
     final acct = await _require(employeeId);
-    if (_hash(acct["salt"] as String, currentPassword) != acct["hash"]) throw Exception("401 Unauthorized: wrong current password");
+    await _checkLock(employeeId);
+    if (!await _verify(employeeId.trim(), acct, currentPassword)) {
+      await _recordFailure(employeeId);
+      throw Exception("401 Unauthorized: wrong current password");
+    }
+    await _clearFailures(employeeId);
     final salt = _newSalt();
     acct["salt"] = salt;
-    acct["hash"] = _hash(salt, newPassword);
+    acct["alg"] = "pbkdf2";
+    acct["iter"] = _pbkdf2Iterations;
+    acct["hash"] = await _pbkdf2(salt, newPassword, _pbkdf2Iterations);
     await _save(employeeId, acct);
   }
 

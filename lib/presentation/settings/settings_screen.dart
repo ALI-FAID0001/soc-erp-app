@@ -84,7 +84,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   children: [
                     TextFormField(controller: currentController, obscureText: true, decoration: InputDecoration(labelText: "كلمة المرور الحالية".t), validator: (v) => (v == null || v.isEmpty) ? "مطلوب".t : null),
                     const SizedBox(height: 8),
-                    TextFormField(controller: newController, obscureText: true, decoration: InputDecoration(labelText: "كلمة المرور الجديدة".t), validator: (v) => (v == null || v.length < 6) ? "6 أحرف على الأقل".t : null),
+                    TextFormField(controller: newController, obscureText: true, decoration: InputDecoration(labelText: "كلمة المرور الجديدة".t), validator: (v) => (v == null || v.length < 8 || !RegExp(r"[A-Za-z\u0600-\u06FF]").hasMatch(v) || !RegExp(r"[0-9]").hasMatch(v)) ? "كلمة المرور 8 أحرف على الأقل وتحتوي حرفًا ورقمًا".t : null),
                     const SizedBox(height: 8),
                     TextFormField(controller: confirmController, obscureText: true, decoration: InputDecoration(labelText: "تأكيد كلمة المرور الجديدة".t), validator: (v) => v != newController.text ? "كلمتا المرور غير متطابقتين".t : null),
                     if (errorText != null) ...[

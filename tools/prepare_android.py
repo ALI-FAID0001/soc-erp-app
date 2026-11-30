@@ -19,6 +19,10 @@ permissions = [
 lines = "".join(f'    <uses-permission android:name="{p}"/>\n' for p in permissions if p not in text)
 text = re.sub(r"(\n)([ \t]*)<application", lambda m: "\n" + lines + m.group(2) + "<application", text, count=1)
 text = re.sub(r'android:label="[^"]*"', 'android:label="ميزان"', text, count=1)
+if "android:allowBackup" in text:
+    text = re.sub(r'android:allowBackup="[^"]*"', 'android:allowBackup="false"', text, count=1)
+else:
+    text = text.replace("<application", '<application android:allowBackup="false"', 1)
 manifest.write_text(text, encoding="utf-8")
 
 # 2) الحد الأدنى لإصدار أندرويد (التخزين الآمن والبصمة تحتاج 23)
@@ -46,8 +50,8 @@ import android.view.WindowManager
 import io.flutter.embedding.android.FlutterFragmentActivity
 
 class MainActivity : FlutterFragmentActivity() {
-    // غيّرها إلى true لمنع لقطات الشاشة وإخفاء محتوى التطبيق في قائمة التطبيقات الأخيرة
-    private val secureScreen = false
+    // يمنع لقطات الشاشة ويخفي المحتوى في قائمة التطبيقات الأخيرة
+    private val secureScreen = true
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

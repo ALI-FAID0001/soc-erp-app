@@ -305,7 +305,7 @@ class _EmployeeFormScreenState extends ConsumerState<EmployeeFormScreen> {
                         child: TextFormField(
                           controller: _password,
                           obscureText: _obscure,
-                          validator: (v) => (v == null || v.length < 6) ? "كلمة المرور 6 أحرف على الأقل".t : null,
+                          validator: (v) => (v == null || v.length < 8 || !RegExp(r"[A-Za-z\u0600-\u06FF]").hasMatch(v) || !RegExp(r"[0-9]").hasMatch(v)) ? "كلمة المرور 8 أحرف على الأقل وتحتوي حرفًا ورقمًا".t : null,
                           decoration: InputDecoration(
                             labelText: "كلمة المرور".t,
                             suffixIcon: IconButton(icon: Icon(_obscure ? Icons.visibility_off : Icons.visibility), onPressed: () => setState(() => _obscure = !_obscure)),

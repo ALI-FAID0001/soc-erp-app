@@ -7,7 +7,7 @@ import "../../core/security/biometric_service.dart";
 import "../../data/datasources/remote/api_service.dart";
 import "../../data/models/employee_model.dart";
 
-enum LoginFailureReason { accountExists, invalidCredentials, noInternetConnection, serverError, biometricNotAvailable, biometricFailed, noSavedSession }
+enum LoginFailureReason { tooManyAttempts, accountExists, invalidCredentials, noInternetConnection, serverError, biometricNotAvailable, biometricFailed, noSavedSession }
 
 class LoginResult {
   final bool success;
@@ -37,6 +37,9 @@ class LoginUseCase {
       return LoginResult.success(employeeId);
     } on Exception catch (e) {
       final message = e.toString();
+      if (message.contains("429")) {
+        return LoginResult.failure(LoginFailureReason.tooManyAttempts);
+      }
       if (message.contains("401") || message.contains("403")) {
         return LoginResult.failure(LoginFailureReason.invalidCredentials);
       }

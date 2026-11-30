@@ -107,6 +107,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
   String _messageForFailure(LoginFailureReason reason) {
     switch (reason) {
+      case LoginFailureReason.tooManyAttempts:
+        return "محاولات كثيرة خاطئة، حاول لاحقًا".t;
       case LoginFailureReason.accountExists:
         return "رقم الموظف مسجّل مسبقًا".t;
       case LoginFailureReason.invalidCredentials:
