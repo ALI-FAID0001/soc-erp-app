@@ -321,7 +321,7 @@ class _AttendanceScreenState extends ConsumerState<AttendanceScreen> {
             const SizedBox(height: 6),
             _grid(s),
             const SizedBox(height: 10),
-            Wrap(spacing: 12, runSpacing: 6, children: const [
+            Wrap(spacing: 12, runSpacing: 6, children: [
               _Legend(AppColors.primaryBlue, "150%"),
               _Legend(AppColors.sirteRed, "200%"),
               _Legend(AppColors.successGreen, "بدون ساعات".t),

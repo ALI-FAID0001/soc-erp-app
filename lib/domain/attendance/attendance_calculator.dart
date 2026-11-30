@@ -2,6 +2,8 @@
 // Dart خالص بلا اعتماد على Flutter، لتسهيل الاختبار.
 // المرجع: ملف "دليل جميع المعدلات المستخدمة في التطبيق".t.
 
+import "../../core/i18n/app_locale.dart";
+
 enum SiteType { field, port } // حقول برية / موانئ بحرية
 
 enum DayCode { none, d, n, w, t, tStar, dnSwap, c, v }

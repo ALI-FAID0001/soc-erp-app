@@ -14,10 +14,10 @@ class BiometricService {
     }
   }
 
-  Future<bool> authenticate({String reasonAr = "سجّل دخولك للمتابعة".t}) async {
+  Future<bool> authenticate({String? reasonAr}) async {
     try {
       return await _auth.authenticate(
-        localizedReason: reasonAr,
+        localizedReason: reasonAr ?? "سجّل دخولك للمتابعة".t,
         options: const AuthenticationOptions(biometricOnly: true, stickyAuth: true),
       );
     } catch (_) {

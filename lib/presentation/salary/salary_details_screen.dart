@@ -78,7 +78,7 @@ class _SalaryDetailsScreenState extends ConsumerState<SalaryDetailsScreen> with 
           indicatorColor: AppColors.primaryBlueLight,
           labelColor: AppColors.textPrimary,
           unselectedLabelColor: AppColors.textMuted,
-          tabs: const [Tab(text: "الإجمالي\nSummary".t), Tab(text: "الإيرادات\nEarnings".t), Tab(text: "الاستقطاعات\nDeductions".t)],
+          tabs: [Tab(text: "الإجمالي\nSummary".t), Tab(text: "الإيرادات\nEarnings".t), Tab(text: "الاستقطاعات\nDeductions".t)],
         ),
       ),
       body: FutureBuilder<_SalaryPageData?>(

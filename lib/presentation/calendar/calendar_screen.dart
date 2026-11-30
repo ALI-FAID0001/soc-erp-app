@@ -244,7 +244,7 @@ class _Legend extends StatelessWidget {
         child: Wrap(
           spacing: 16,
           runSpacing: 8,
-          children: const [
+          children: [
             _LegendItem(color: AppColors.shiftDot, labelAr: "دوام رسمي".t, labelEn: "Shift"),
             _LegendItem(color: AppColors.tDaysDot, labelAr: "T Days", labelEn: "T Days"),
             _LegendItem(color: AppColors.leaveDot, labelAr: "إجازة".t, labelEn: "Leave"),

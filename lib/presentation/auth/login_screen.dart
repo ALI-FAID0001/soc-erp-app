@@ -210,9 +210,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   if (_biometricAvailable) ...[
                     const SizedBox(height: 22),
                     Row(
-                      children: const [
-                        Expanded(child: Divider()),
-                        Padding(padding: EdgeInsets.symmetric(horizontal: 12), child: Text("أو".t, style: TextStyle(color: AppColors.textMuted))),
+                      children: [
+                        const Expanded(child: Divider()),
+                        Padding(padding: const EdgeInsets.symmetric(horizontal: 12), child: Text("أو".t, style: TextStyle(color: AppColors.textMuted))),
                         Expanded(child: Divider()),
                       ],
                     ),

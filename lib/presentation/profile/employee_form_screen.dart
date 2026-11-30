@@ -254,13 +254,13 @@ class _EmployeeFormScreenState extends ConsumerState<EmployeeFormScreen> {
                   ]),
                   const SizedBox(height: 14),
                   _section("بيانات العمل".t, Icons.work_outline, [
-                    _dropdown("الحالة الاجتماعية".t, _marital, const {"single": "أعزب".t, "marriedNoDependents": "متزوج لا يعول".t, "marriedWithDependents": "متزوج يعول".t}, (v) => setState(() => _marital = v)),
-                    _dropdown("نظام العمل".t, _system, const {"shift": "وردية (Shift)".t, "daily": "يومي (Daily)".t}, (v) => setState(() => _system = v)),
+                    _dropdown("الحالة الاجتماعية".t, _marital, {"single": "أعزب".t, "marriedNoDependents": "متزوج لا يعول".t, "marriedWithDependents": "متزوج يعول".t}, (v) => setState(() => _marital = v)),
+                    _dropdown("نظام العمل".t, _system, {"shift": "وردية (Shift)".t, "daily": "يومي (Daily)".t}, (v) => setState(() => _system = v)),
                     Padding(
                       padding: const EdgeInsets.only(bottom: 12),
                       child: Text("وردية (Shift): نظام الورديات. يومي (Daily): عمل يومي بإضافي ساعتين في اليوم.".t, style: TextStyle(fontSize: 12, color: AppColors.textMuted)),
                     ),
-                    _dropdown("موقع العمل".t, _site, const {"field": "حقول برية".t, "port": "موانئ بحرية".t}, (v) => setState(() => _site = v)),
+                    _dropdown("موقع العمل".t, _site, {"field": "حقول برية".t, "port": "موانئ بحرية".t}, (v) => setState(() => _site = v)),
                   ]),
                   if (!_isEdit) ...[
                     const SizedBox(height: 14),

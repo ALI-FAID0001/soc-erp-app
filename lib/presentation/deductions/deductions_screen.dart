@@ -52,7 +52,7 @@ class DeductionsScreen extends ConsumerWidget {
                 child: Padding(
                   padding: const EdgeInsets.all(16),
                   child: Row(
-                    children: const [
+                    children: [
                       Icon(Icons.wifi_off, color: AppColors.textMuted, size: 20),
                       SizedBox(width: 10),
                       Expanded(child: Text("جميع الحسابات المعروضة هنا تتم محليًا على جهازك (أوفلاين) اعتمادًا على آخر بيانات وصلت من السيرفر.".t, style: TextStyle(fontSize: 12, color: AppColors.textSecondary))),
