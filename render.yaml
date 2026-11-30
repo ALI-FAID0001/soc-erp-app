@@ -1,0 +1,16 @@
+# نشر الخادم على Render بضغطة واحدة: New > Blueprint واختر هذا المستودع.
+services:
+  - type: web
+    name: mizan-server
+    runtime: docker
+    dockerfilePath: ./server/Dockerfile
+    dockerContext: ./server
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: ADMIN_KEY
+        generateValue: true

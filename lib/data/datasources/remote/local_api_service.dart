@@ -1,4 +1,5 @@
 import "dart:convert";
+import "package:flutter/foundation.dart" show protected;
 import "dart:isolate";
 import "dart:math";
 import "package:crypto/crypto.dart";
@@ -23,18 +24,19 @@ class LocalApiService implements ApiService {
   static const _calc = AttendanceCalculator();
 
   static const bool _demoEnabled = bool.fromEnvironment("ENABLE_DEMO", defaultValue: false);
-  bool _isDemo(String id) => _demoEnabled && id.trim() == MockApiService.demoEmployeeId;
+  @protected
+  bool isDemo(String id) => _demoEnabled && id.trim() == MockApiService.demoEmployeeId;
 
   // ---------- التخزين ----------
   String _key(String id) => "acct_${id.trim()}";
 
-  Future<Map<String, dynamic>?> _load(String id) async {
+  Future<Map<String, dynamic>?> loadAccount(String id) async {
     final raw = await SecureStorageService.readValue(_key(id));
     if (raw == null) return null;
     return jsonDecode(raw) as Map<String, dynamic>;
   }
 
-  Future<void> _save(String id, Map<String, dynamic> acct) =>
+  Future<void> saveAccount(String id, Map<String, dynamic> acct) =>
       SecureStorageService.writeValue(_key(id), jsonEncode(acct));
 
   static const int _pbkdf2Iterations = 60000;
@@ -85,7 +87,7 @@ class LocalApiService implements ApiService {
     acct["hash"] = await _pbkdf2(salt, password, _pbkdf2Iterations);
     acct["alg"] = "pbkdf2";
     acct["iter"] = _pbkdf2Iterations;
-    await _save(id, acct);
+    await saveAccount(id, acct);
     return true;
   }
 
@@ -119,7 +121,7 @@ class LocalApiService implements ApiService {
   }
 
   Future<Map<String, dynamic>> _require(String id) async {
-    final acct = await _load(id);
+    final acct = await loadAccount(id);
     if (acct == null) throw Exception("404 account not found");
     return acct;
   }
@@ -129,8 +131,8 @@ class LocalApiService implements ApiService {
   // ---------- المصادقة ----------
   @override
   Future<String> login(String employeeId, String password) async {
-    if (_isDemo(employeeId)) return _demo.login(employeeId, password);
-    final acct = await _load(employeeId);
+    if (isDemo(employeeId)) return _demo.login(employeeId, password);
+    final acct = await loadAccount(employeeId);
     if (acct == null) throw Exception("401 Unauthorized: unknown account");
     await _checkLock(employeeId);
     final ok = await _verify(employeeId.trim(), acct, password);
@@ -145,9 +147,9 @@ class LocalApiService implements ApiService {
   @override
   Future<void> register(EmployeeModel profile, String password) async {
     final id = profile.employeeId.trim();
-    if (_isDemo(id) || await _load(id) != null) throw Exception("409 account exists");
+    if (isDemo(id) || await loadAccount(id) != null) throw Exception("409 account exists");
     final salt = _newSalt();
-    await _save(id, {
+    await saveAccount(id, {
       "salt": salt,
       "alg": "pbkdf2",
       "iter": _pbkdf2Iterations,
@@ -160,14 +162,14 @@ class LocalApiService implements ApiService {
 
   @override
   Future<void> deleteAccount(String employeeId) async {
-    if (_isDemo(employeeId)) return;
+    if (isDemo(employeeId)) return;
     await SecureStorageService.deleteValue(_key(employeeId));
     await SecureStorageService.deleteValue(_lockKey(employeeId));
   }
 
   @override
   Future<void> changePassword({required String employeeId, required String currentPassword, required String newPassword}) async {
-    if (_isDemo(employeeId)) return _demo.changePassword(employeeId: employeeId, currentPassword: currentPassword, newPassword: newPassword);
+    if (isDemo(employeeId)) return _demo.changePassword(employeeId: employeeId, currentPassword: currentPassword, newPassword: newPassword);
     final acct = await _require(employeeId);
     await _checkLock(employeeId);
     if (!await _verify(employeeId.trim(), acct, currentPassword)) {
@@ -180,23 +182,23 @@ class LocalApiService implements ApiService {
     acct["alg"] = "pbkdf2";
     acct["iter"] = _pbkdf2Iterations;
     acct["hash"] = await _pbkdf2(salt, newPassword, _pbkdf2Iterations);
-    await _save(employeeId, acct);
+    await saveAccount(employeeId, acct);
   }
 
   // ---------- الملف الشخصي ----------
   @override
   Future<EmployeeModel> fetchEmployeeProfile(String employeeId) async {
-    if (_isDemo(employeeId)) return _demo.fetchEmployeeProfile(employeeId);
+    if (isDemo(employeeId)) return _demo.fetchEmployeeProfile(employeeId);
     return _profileOf(await _require(employeeId));
   }
 
   @override
   Future<void> updateProfile(EmployeeModel profile) async {
-    if (_isDemo(profile.employeeId)) return;
+    if (isDemo(profile.employeeId)) return;
     final acct = await _require(profile.employeeId);
     acct["profile"] = profile.toJson();
     acct["version"] = DateTime.now().millisecondsSinceEpoch;
-    await _save(profile.employeeId, acct);
+    await saveAccount(profile.employeeId, acct);
   }
 
   // ---------- الحضور ----------
@@ -204,7 +206,7 @@ class LocalApiService implements ApiService {
 
   @override
   Future<AttendanceData?> fetchAttendance(String employeeId, {required int month, required int year}) async {
-    if (_isDemo(employeeId)) return null;
+    if (isDemo(employeeId)) return null;
     final acct = await _require(employeeId);
     final raw = (acct["months"] as Map<String, dynamic>)[_monthKey(month, year)];
     if (raw == null) return null;
@@ -213,17 +215,17 @@ class LocalApiService implements ApiService {
 
   @override
   Future<void> saveAttendance(String employeeId, {required int month, required int year, required AttendanceData data}) async {
-    if (_isDemo(employeeId)) return;
+    if (isDemo(employeeId)) return;
     final acct = await _require(employeeId);
     (acct["months"] as Map<String, dynamic>)[_monthKey(month, year)] = data.toJson();
     acct["version"] = DateTime.now().millisecondsSinceEpoch;
-    await _save(employeeId, acct);
+    await saveAccount(employeeId, acct);
   }
 
   // ---------- الراتب ----------
   @override
   Future<String> getPayrollVersion(String employeeId) async {
-    if (_isDemo(employeeId)) return _demo.getPayrollVersion(employeeId);
+    if (isDemo(employeeId)) return _demo.getPayrollVersion(employeeId);
     final acct = await _require(employeeId);
     return "local-${acct["version"]}";
   }
@@ -287,7 +289,7 @@ class LocalApiService implements ApiService {
 
   @override
   Future<SalaryModel> fetchSalaryDetails(String employeeId, {required int month, required int year}) async {
-    if (_isDemo(employeeId)) return _demo.fetchSalaryDetails(employeeId, month: month, year: year);
+    if (isDemo(employeeId)) return _demo.fetchSalaryDetails(employeeId, month: month, year: year);
     final acct = await _require(employeeId);
     final raw = (acct["months"] as Map<String, dynamic>)[_monthKey(month, year)];
     final data = raw == null ? AttendanceData() : AttendanceData.fromJson(raw as Map<String, dynamic>);
@@ -296,7 +298,7 @@ class LocalApiService implements ApiService {
 
   @override
   Future<List<SalaryModel>> fetchSalaryHistory(String employeeId, {int limitMonths = 12}) async {
-    if (_isDemo(employeeId)) return _demo.fetchSalaryHistory(employeeId, limitMonths: limitMonths);
+    if (isDemo(employeeId)) return _demo.fetchSalaryHistory(employeeId, limitMonths: limitMonths);
     final acct = await _require(employeeId);
     final profile = _profileOf(acct);
     final months = acct["months"] as Map<String, dynamic>;
@@ -316,7 +318,7 @@ class LocalApiService implements ApiService {
   // ---------- التقويم والإشعارات ----------
   @override
   Future<List<CalendarDayModel>> fetchCalendar(String employeeId, {required int month, required int year}) async {
-    if (_isDemo(employeeId)) return _demo.fetchCalendar(employeeId, month: month, year: year);
+    if (isDemo(employeeId)) return _demo.fetchCalendar(employeeId, month: month, year: year);
     final data = await fetchAttendance(employeeId, month: month, year: year) ?? AttendanceData();
     final n = DateTime(year, month + 1, 0).day;
     return [
@@ -346,7 +348,7 @@ class LocalApiService implements ApiService {
 
   @override
   Future<List<NotificationModel>> fetchNotifications(String employeeId) async {
-    if (_isDemo(employeeId)) return _demo.fetchNotifications(employeeId);
+    if (isDemo(employeeId)) return _demo.fetchNotifications(employeeId);
     final now = DateTime.now();
     return [
       NotificationModel(

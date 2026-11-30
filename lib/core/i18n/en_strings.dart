@@ -276,4 +276,6 @@ const Map<String, String> enStrings = {
   "احذف الحساب من هذا الجهاز (تُحذف بياناته المحفوظة).": "Delete the account from this device (its saved data is removed).",
   "أنشئ حسابًا جديدًا بنفس الرقم الوظيفي وكلمة مرور جديدة.": "Create a new account with the same employee ID and a new password.",
   "حذف الحساب وإنشاء حساب جديد": "Delete account and create a new one",
+  "لا يمكن تغيير كلمة المرور المنسية من داخل التطبيق لأسباب أمنية.": "For security reasons a forgotten password cannot be changed from inside the app.",
+  "تواصل مع مسؤول النظام في الشركة.": "Contact the system administrator at the company.",
 };

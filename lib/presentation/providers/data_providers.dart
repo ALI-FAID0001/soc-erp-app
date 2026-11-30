@@ -2,8 +2,9 @@ import "package:flutter_riverpod/flutter_riverpod.dart";
 import "../../core/database/app_database.dart";
 import "../../core/security/biometric_service.dart";
 import "../../data/datasources/remote/api_service.dart";
-import "../../data/datasources/remote/dio_api_service.dart";
+import "../../core/constants/app_config.dart";
 import "../../data/datasources/remote/local_api_service.dart";
+import "../../data/datasources/remote/server_api_service.dart";
 import "../../data/repositories/salary_repository.dart";
 import "../../data/repositories/calendar_notification_repositories.dart";
 import "../../domain/usecases/sync_payroll_usecase.dart";
@@ -18,10 +19,8 @@ final appDatabaseProvider = Provider<AppDatabase>((ref) {
   return db;
 });
 
-const bool _useMockData = bool.fromEnvironment("USE_MOCK_DATA", defaultValue: true);
-
 final apiServiceProvider = Provider<ApiService>((ref) {
-  return _useMockData ? LocalApiService() : DioApiService.create();
+  return AppConfig.useServer ? ServerApiService() : LocalApiService();
 });
 
 final balanceHiddenProvider = StateProvider<bool>((ref) => false);
@@ -46,7 +45,7 @@ final syncPayrollUseCaseProvider = Provider<SyncPayrollUseCase>((ref) {
     salaryRepository: ref.watch(salaryRepositoryProvider),
     calendarRepository: ref.watch(calendarRepositoryProvider),
     notificationRepository: ref.watch(notificationRepositoryProvider),
-    assumeOnline: _useMockData,
+    assumeOnline: !AppConfig.useServer,
   );
 });
 

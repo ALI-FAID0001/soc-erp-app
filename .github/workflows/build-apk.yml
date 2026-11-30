@@ -46,7 +46,7 @@ jobs:
         run: dart run flutter_launcher_icons -f tools/icons_android.yaml
 
       - name: Build release APK
-        run: flutter build apk --release --dart-define=USE_MOCK_DATA=true
+        run: flutter build apk --release --dart-define=API_BASE_URL=${{ vars.API_BASE_URL }}
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
@@ -83,4 +83,4 @@ jobs:
       - run: flutter pub get
       - run: dart run build_runner build --delete-conflicting-outputs
       - run: dart run flutter_launcher_icons -f tools/icons_ios.yaml
-      - run: flutter build ios --release --no-codesign --dart-define=USE_MOCK_DATA=true
+      - run: flutter build ios --release --no-codesign --dart-define=API_BASE_URL=${{ vars.API_BASE_URL }}
