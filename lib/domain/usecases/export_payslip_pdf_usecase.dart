@@ -3,6 +3,7 @@ import "package:flutter/services.dart" show rootBundle;
 import "package:pdf/pdf.dart";
 import "package:pdf/widgets.dart" as pw;
 import "../../core/database/app_database.dart";
+import "../../core/i18n/app_locale.dart";
 
 class ExportPayslipPdfUseCase {
   Future<Uint8List> execute({
@@ -19,17 +20,17 @@ class ExportPayslipPdfUseCase {
         pageFormat: PdfPageFormat.a4,
         build: (context) {
           return pw.Directionality(
-            textDirection: pw.TextDirection.rtl,
+            textDirection: AppLocale.isEnglish ? pw.TextDirection.ltr : pw.TextDirection.rtl,
             child: pw.Column(
               crossAxisAlignment: pw.CrossAxisAlignment.start,
               children: [
                 _buildHeader(employee, salary),
                 pw.SizedBox(height: 20),
-                _buildSectionTitle("الإيرادات / Earnings"),
-                _buildItemsTable(earnings.map((e) => _RowData(e.labelAr, e.amount)).toList()),
+                _buildSectionTitle(AppLocale.pick("الإيرادات", "Earnings")),
+                _buildItemsTable(earnings.map((e) => _RowData(AppLocale.pick(e.labelAr, e.labelEn), e.amount)).toList()),
                 pw.SizedBox(height: 16),
-                _buildSectionTitle("الاستقطاعات / Deductions"),
-                _buildItemsTable(deductions.map((d) => _RowData(d.labelAr, d.amount)).toList()),
+                _buildSectionTitle(AppLocale.pick("الاستقطاعات", "Deductions")),
+                _buildItemsTable(deductions.map((d) => _RowData(AppLocale.pick(d.labelAr, d.labelEn), d.amount)).toList()),
                 pw.SizedBox(height: 24),
                 _buildNetSalaryBox(salary.netSalary),
                 pw.Spacer(),
@@ -58,8 +59,8 @@ class ExportPayslipPdfUseCase {
     return pw.Column(
       crossAxisAlignment: pw.CrossAxisAlignment.start,
       children: [
-        pw.Text("شركة سرت لإنتاج وتصنيع النفط والغاز", style: pw.TextStyle(fontSize: 16, fontWeight: pw.FontWeight.bold)),
-        pw.Text("Sirte Oil Company — قسيمة الراتب / Payslip", style: const pw.TextStyle(fontSize: 11)),
+        pw.Text(AppLocale.pick("شركة سرت لإنتاج وتصنيع النفط والغاز", "Sirte Oil Company for Production and Processing of Oil and Gas"), style: pw.TextStyle(fontSize: 16, fontWeight: pw.FontWeight.bold)),
+        pw.Text(AppLocale.pick("قسيمة الراتب — Mizan", "Payslip — Mizan"), style: const pw.TextStyle(fontSize: 11)),
         pw.Divider(),
         pw.Row(
           mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
@@ -67,9 +68,9 @@ class ExportPayslipPdfUseCase {
             pw.Column(
               crossAxisAlignment: pw.CrossAxisAlignment.start,
               children: [
-                pw.Text("الاسم: ${employee.fullNameAr}"),
-                pw.Text("رقم الموظف: ${employee.employeeId}"),
-                pw.Text("القسم: ${employee.department}"),
+                pw.Text(AppLocale.isEnglish ? "Name: ${employee.fullNameEn}" : "الاسم: ${employee.fullNameAr}"),
+                pw.Text(AppLocale.pick("رقم الموظف: ${employee.employeeId}", "Employee ID: ${employee.employeeId}")),
+                pw.Text(AppLocale.pick("القسم: ${employee.department}", "Department: ${employee.department}")),
               ],
             ),
             pw.Text("${salary.month}/${salary.year}"),
@@ -107,15 +108,15 @@ class ExportPayslipPdfUseCase {
       child: pw.Row(
         mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
         children: [
-          pw.Text("الصافي النهائي / Net Salary", style: pw.TextStyle(fontWeight: pw.FontWeight.bold)),
-          pw.Text("${netSalary.toStringAsFixed(3)} د.ل", style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 14, color: PdfColors.green900)),
+          pw.Text(AppLocale.pick("الصافي النهائي", "Net Salary"), style: pw.TextStyle(fontWeight: pw.FontWeight.bold)),
+          pw.Text(AppLocale.isEnglish ? "${netSalary.toStringAsFixed(3)} LYD" : "${netSalary.toStringAsFixed(3)} د.ل", style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 14, color: PdfColors.green900)),
         ],
       ),
     );
   }
 
   pw.Widget _buildFooter() {
-    return pw.Text("هذا المستند صادر آليًا من نظام S.O.C ERP ولا يحتاج توقيعًا.", style: const pw.TextStyle(fontSize: 9, color: PdfColors.grey600));
+    return pw.Text(AppLocale.pick("هذا المستند صادر آليًا من تطبيق ميزان ولا يحتاج توقيعًا.", "This document was generated automatically by the Mizan app and needs no signature."), style: const pw.TextStyle(fontSize: 9, color: PdfColors.grey600));
   }
 }
 

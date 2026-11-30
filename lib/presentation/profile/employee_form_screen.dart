@@ -1,7 +1,11 @@
 import "../../core/i18n/app_locale.dart";
 import "package:flutter/material.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
+import "dart:io";
 import "package:go_router/go_router.dart";
+import "package:image_picker/image_picker.dart";
+import "package:path_provider/path_provider.dart";
+import "../widgets/user_avatar.dart";
 
 import "../../core/constants/app_colors.dart";
 import "../../core/router/app_router.dart";
@@ -46,6 +50,7 @@ class _EmployeeFormScreenState extends ConsumerState<EmployeeFormScreen> {
   bool _loading = false;
   bool _initialising = false;
   String? _error;
+  String? _photo;
 
   bool get _isEdit => widget.mode == EmployeeFormMode.edit;
 
@@ -86,6 +91,7 @@ class _EmployeeFormScreenState extends ConsumerState<EmployeeFormScreen> {
       _system = e.system == "daily" ? "daily" : "shift";
       _site = e.siteType == "port" ? "port" : "field";
       _joinDate = e.joinDate;
+      _photo = e.photoUrl;
     }
     setState(() => _initialising = false);
   }
@@ -126,7 +132,23 @@ class _EmployeeFormScreenState extends ConsumerState<EmployeeFormScreen> {
         areaAllowance: _d(_area),
         excellenceAllowance: _d(_excellence),
         annualLeaveDays: _d(_leave),
+        photoUrl: _photo,
       );
+
+  Future<void> _pickPhoto() async {
+    try {
+      final x = await ImagePicker().pickImage(source: ImageSource.gallery, maxWidth: 800, maxHeight: 800, imageQuality: 85);
+      if (x == null) return;
+      final dir = await getApplicationDocumentsDirectory();
+      final dest = "${dir.path}/avatar_${DateTime.now().millisecondsSinceEpoch}.jpg";
+      await File(x.path).copy(dest);
+      if (!mounted) return;
+      setState(() => _photo = dest);
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("تعذّر اختيار الصورة".t)));
+    }
+  }
 
   Future<void> _submit() async {
     setState(() => _error = null);
@@ -226,8 +248,21 @@ class _EmployeeFormScreenState extends ConsumerState<EmployeeFormScreen> {
                 children: [
                   _section("بيانات الموظف".t, Icons.badge_outlined, [
                     Center(
-                      child: CircleAvatar(radius: 38, backgroundColor: AppColors.surfaceLight, child: Icon(Icons.person, size: 42, color: AppColors.textSecondary)),
+                      child: GestureDetector(
+                        onTap: _pickPhoto,
+                        child: Stack(
+                          children: [
+                            UserAvatar(path: _photo, radius: 42),
+                            Positioned(
+                              bottom: 0,
+                              right: 0,
+                              child: CircleAvatar(radius: 14, backgroundColor: AppColors.primaryBlue, child: const Icon(Icons.camera_alt, size: 15, color: Colors.white)),
+                            ),
+                          ],
+                        ),
+                      ),
                     ),
+                    Center(child: TextButton(onPressed: _pickPhoto, child: Text("اختيار صورة".t))),
                     const SizedBox(height: 14),
                     _field(_employeeId, "الرقم الوظيفي".t, enabled: !_isEdit, validator: _required, type: TextInputType.number),
                     _field(_nationalId, "الرقم الوطني".t, type: TextInputType.number),

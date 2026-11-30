@@ -2,6 +2,7 @@ import "package:flutter/material.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 
 import "../../core/constants/app_colors.dart";
+import "../widgets/user_avatar.dart";
 import "package:go_router/go_router.dart";
 import "../../core/database/app_database.dart";
 import "../../core/i18n/app_locale.dart";
@@ -59,7 +60,7 @@ class ProfileScreen extends ConsumerWidget {
                   padding: const EdgeInsets.all(20),
                   child: Column(
                     children: [
-                      CircleAvatar(radius: 36, backgroundColor: AppColors.surfaceLight, child: Icon(Icons.person, size: 40, color: AppColors.textSecondary)),
+                      UserAvatar(path: employee.photoUrl, radius: 36),
                       const SizedBox(height: 12),
                       Text(AppLocale.pick(employee.fullNameAr, employee.fullNameEn), style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
                       Text(AppLocale.isEnglish ? employee.fullNameAr : employee.fullNameEn, style: TextStyle(fontSize: 13, color: AppColors.textSecondary)),

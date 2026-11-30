@@ -2,6 +2,7 @@ import "../../core/i18n/app_locale.dart";
 import "package:flutter/material.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:go_router/go_router.dart";
+import "../widgets/user_avatar.dart";
 
 import "../../core/constants/app_colors.dart";
 import "../../core/database/app_database.dart";
@@ -110,7 +111,7 @@ class _EmployeeHeaderCard extends ConsumerWidget {
             padding: const EdgeInsets.all(16),
             child: Row(
               children: [
-                CircleAvatar(radius: 28, backgroundColor: AppColors.surfaceLight, child: Icon(Icons.person, size: 32, color: AppColors.textSecondary)),
+                UserAvatar(path: employee?.photoUrl, radius: 28),
                 const SizedBox(width: 14),
                 Expanded(
                   child: Column(

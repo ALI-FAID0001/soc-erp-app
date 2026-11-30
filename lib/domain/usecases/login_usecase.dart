@@ -71,6 +71,7 @@ class LoginUseCase {
       areaAllowance: Value(profile.areaAllowance),
       excellenceAllowance: Value(profile.excellenceAllowance),
       annualLeaveDays: Value(profile.annualLeaveDays),
+      photoUrl: Value(profile.photoUrl),
     );
     await _db.into(_db.employees).insert(
           companion,

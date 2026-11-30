@@ -17,6 +17,7 @@ dependencies:
   sqlite3: ^2.4.6
   sqlcipher_flutter_libs: ^0.6.1
   path_provider: ^2.1.4
+  image_picker: ^1.1.2
   path: ^1.9.0
 
   flutter_secure_storage: ^9.2.2

@@ -13,7 +13,7 @@ class RatesGuideScreen extends StatefulWidget {
 }
 
 class _RatesGuideScreenState extends State<RatesGuideScreen> {
-  late final Future<String> _text = rootBundle.loadString("assets/guide/rates_guide.md");
+  late final Future<String> _text = rootBundle.loadString(AppLocale.isEnglish ? "assets/guide/rates_guide_en.md" : "assets/guide/rates_guide.md");
 
   static String _clean(String s) => s.replaceAll("**", "").replaceAll(r"\*", "*").replaceAll(r"\_", "_").trim();
 
@@ -116,11 +116,6 @@ class _RatesGuideScreenState extends State<RatesGuideScreen> {
           return ListView(
             padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
             children: [
-              if (AppLocale.isEnglish)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 10),
-                  child: Text("This guide is written in Arabic, the language of the payroll regulations.", style: TextStyle(color: AppColors.textMuted, fontSize: 12.5)),
-                ),
               ..._parse(snapshot.data!),
             ],
           );

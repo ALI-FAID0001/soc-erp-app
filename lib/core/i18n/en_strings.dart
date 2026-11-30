@@ -262,4 +262,6 @@ const Map<String, String> enStrings = {
   "يومي": "Daily",
   "يومي (Daily)": "Daily",
   "يونيو": "June",
+  "تعذّر اختيار الصورة": "Could not pick the photo",
+  "اختيار صورة": "Choose photo",
 };
