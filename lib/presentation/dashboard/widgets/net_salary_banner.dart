@@ -57,7 +57,16 @@ class NetSalaryBanner extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.baseline,
                 textBaseline: TextBaseline.alphabetic,
                 children: [
-                  Text(shown, textDirection: TextDirection.ltr, style: const TextStyle(fontSize: 34, fontWeight: FontWeight.w800, color: Colors.white)),
+                  if (!hidden && netSalary != null)
+                    TweenAnimationBuilder<double>(
+                      key: ValueKey(netSalary),
+                      tween: Tween(begin: 0, end: netSalary),
+                      duration: const Duration(milliseconds: 900),
+                      curve: Curves.easeOutCubic,
+                      builder: (_, v, __) => Text(_formatNumber(v), textDirection: TextDirection.ltr, style: const TextStyle(fontSize: 34, fontWeight: FontWeight.w800, color: Colors.white)),
+                    )
+                  else
+                    Text(shown, textDirection: TextDirection.ltr, style: const TextStyle(fontSize: 34, fontWeight: FontWeight.w800, color: Colors.white)),
                   const SizedBox(width: 8),
                   Text("د.ل".t, style: TextStyle(fontSize: 15, color: Color(0xE6FFFFFF))),
                 ],

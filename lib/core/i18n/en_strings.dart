@@ -283,4 +283,6 @@ const Map<String, String> enStrings = {
   "الإجازة السنوية": "Annual leave",
   "حسب الأشهر المحفوظة": "Based on saved months",
   "مستخدم هذه السنة: {0}": "Used this year: {0}",
+  "ستظهر هنا تنبيهات الراتب والحضور": "Salary and attendance alerts will appear here",
+  "•••••• د.ل": "•••••• LYD",
 };

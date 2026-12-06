@@ -85,7 +85,18 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                 }
                 final items = _applyFilter(snapshot.data!);
                 if (items.isEmpty) {
-                  return Center(child: Text("لا توجد إشعارات".t, style: TextStyle(color: AppColors.textMuted)));
+                  return Center(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.notifications_none_rounded, size: 64, color: AppColors.textMuted),
+                        const SizedBox(height: 12),
+                        Text("لا توجد إشعارات".t, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.textSecondary)),
+                        const SizedBox(height: 4),
+                        Text("ستظهر هنا تنبيهات الراتب والحضور".t, style: TextStyle(fontSize: 12.5, color: AppColors.textMuted)),
+                      ],
+                    ),
+                  );
                 }
                 return ListView.separated(
                   padding: const EdgeInsets.all(16),

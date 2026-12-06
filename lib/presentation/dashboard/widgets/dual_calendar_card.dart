@@ -10,19 +10,27 @@ class DualCalendarCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final now = DateTime.now();
     final hijri = HijriCalendar.fromDate(now);
-    final weekdayAr = _weekdayNameAr(now.weekday);
-    final monthNameEn = _monthNameEn(now.month);
-
-    return Row(
-      children: [
-        Expanded(child: _CalendarTile(titleAr: "التقويم الميلادي".t, titleEn: "Gregorian", dayNumber: "${now.day}", subLine1: "$monthNameEn ${now.year}", subLine2: weekdayAr)),
-        const SizedBox(width: 12),
-        Expanded(child: _CalendarTile(titleAr: "التقويم الهجري".t, titleEn: "Hijri", dayNumber: "${hijri.hDay}", subLine1: "${hijri.longMonthName} ${hijri.hYear}", subLine2: weekdayAr)),
-      ],
+    final monthAr = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"][now.month - 1];
+    final greg = "${_weekdayName(now.weekday)} ${now.day} ${AppLocale.pick(monthAr, _monthNameEn(now.month))} ${now.year}";
+    final hij = "${hijri.hDay} ${hijri.longMonthName} ${hijri.hYear}";
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 14),
+        child: Row(
+          children: [
+            Icon(Icons.calendar_today_rounded, size: 18, color: AppColors.primaryBlue),
+            const SizedBox(width: 10),
+            Expanded(child: Text(greg, style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700))),
+            Container(width: 1, height: 18, color: AppColors.divider),
+            const SizedBox(width: 10),
+            Text(hij, style: TextStyle(fontSize: 13, color: AppColors.textSecondary)),
+          ],
+        ),
+      ),
     );
   }
 
-  String _weekdayNameAr(int weekday) {
+  String _weekdayName(int weekday) {
     final names = ["الإثنين".t, "الثلاثاء".t, "الأربعاء".t, "الخميس".t, "الجمعة".t, "السبت".t, "الأحد".t];
     return names[weekday - 1];
   }
@@ -30,34 +38,5 @@ class DualCalendarCard extends StatelessWidget {
   String _monthNameEn(int month) {
     final names = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
     return names[month - 1];
-  }
-}
-
-class _CalendarTile extends StatelessWidget {
-  const _CalendarTile({required this.titleAr, required this.titleEn, required this.dayNumber, required this.subLine1, required this.subLine2});
-  final String titleAr;
-  final String titleEn;
-  final String dayNumber;
-  final String subLine1;
-  final String subLine2;
-
-  @override
-  Widget build(BuildContext context) {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 10),
-        child: Column(
-          children: [
-            Text(AppLocale.isEnglish ? titleAr : "$titleAr\n$titleEn", textAlign: TextAlign.center, style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary, height: 1.4)),
-            const SizedBox(height: 6),
-            const Icon(Icons.calendar_month, size: 20, color: AppColors.primaryBlueLight),
-            const SizedBox(height: 4),
-            Text(dayNumber, style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w800)),
-            Text(subLine1, style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary)),
-            Text(subLine2, style: TextStyle(fontSize: 12.5, color: AppColors.textMuted)),
-          ],
-        ),
-      ),
-    );
   }
 }

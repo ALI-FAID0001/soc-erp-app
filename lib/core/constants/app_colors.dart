@@ -22,8 +22,8 @@ class AppColors {
   static const Color sirteRed = Color(0xFFE0394A);
 
   static Color get textPrimary => isDark ? const Color(0xFFEEF3FF) : const Color(0xFF0B1B52);
-  static Color get textSecondary => isDark ? const Color(0xFFB4C2E8) : const Color(0xFF38467A);
-  static Color get textMuted => isDark ? const Color(0xFF8E9DCB) : const Color(0xFF6673A3);
+  static Color get textSecondary => isDark ? const Color(0xFFCBD6F4) : const Color(0xFF2F3C6E);
+  static Color get textMuted => isDark ? const Color(0xFFA9B7DE) : const Color(0xFF55618F);
 
   static const Color shiftDot = Color(0xFF4F86FF);
   static const Color tDaysDot = Color(0xFF3FD6A0);

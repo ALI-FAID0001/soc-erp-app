@@ -123,13 +123,14 @@ class _SalaryDetailsScreenState extends ConsumerState<SalaryDetailsScreen> with 
   }
 }
 
-class _SummaryTab extends StatelessWidget {
+class _SummaryTab extends ConsumerWidget {
   const _SummaryTab({required this.data});
   final _SalaryPageData data;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final salary = data.salary;
+    final hidden = ref.watch(balanceHiddenProvider);
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
@@ -147,7 +148,17 @@ class _SummaryTab extends StatelessWidget {
             children: [
               Text("الصافي النهائي\nNet Salary".t, textAlign: TextAlign.center, style: const TextStyle(fontSize: 12, color: Color(0xCCFFFFFF))),
               const SizedBox(height: 6),
-              Text("{0} د.ل".tf([salary.netSalary.toStringAsFixed(3)]), style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w800, color: Colors.white)),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(hidden ? "•••••• د.ل".t : "{0} د.ل".tf([salary.netSalary.toStringAsFixed(3)]), textDirection: TextDirection.ltr, style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w800, color: Colors.white)),
+                  IconButton(
+                    visualDensity: VisualDensity.compact,
+                    icon: Icon(hidden ? Icons.visibility_off_outlined : Icons.visibility_outlined, color: Colors.white),
+                    onPressed: () => ref.read(balanceHiddenProvider.notifier).state = !hidden,
+                  ),
+                ],
+              ),
               const Text("LYD", style: TextStyle(fontSize: 12.5, color: Color(0xCCFFFFFF))),
             ],
           ),

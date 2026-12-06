@@ -56,7 +56,7 @@ class _QuickActionTile extends StatelessWidget {
               Icon(action.icon, color: AppColors.primaryBlueLight, size: 24),
               const SizedBox(height: 6),
               Text(action.labelAr, textAlign: TextAlign.center, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600)),
-              if (!AppLocale.isEnglish) Text(action.labelEn, textAlign: TextAlign.center, style: TextStyle(fontSize: 11.5, color: AppColors.textMuted)),
+              if (!AppLocale.isEnglish) Text(action.labelEn, textAlign: TextAlign.center, style: TextStyle(fontSize: 12.5, color: AppColors.textMuted)),
             ],
           ),
         ),

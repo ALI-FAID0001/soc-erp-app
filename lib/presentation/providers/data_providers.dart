@@ -23,7 +23,7 @@ final apiServiceProvider = Provider<ApiService>((ref) {
   return AppConfig.useServer ? ServerApiService() : LocalApiService();
 });
 
-final balanceHiddenProvider = StateProvider<bool>((ref) => false);
+final balanceHiddenProvider = StateProvider<bool>((ref) => true);
 
 final biometricServiceProvider = Provider<BiometricService>((ref) => BiometricService());
 

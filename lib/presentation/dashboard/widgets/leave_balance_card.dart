@@ -82,7 +82,7 @@ class _LeaveTile extends StatelessWidget {
                 Text("يوم".t, style: TextStyle(fontSize: 12, color: AppColors.textMuted)),
               ],
             ),
-            if (subtitle.isNotEmpty) Text(subtitle, style: TextStyle(fontSize: 11.5, color: AppColors.textMuted)),
+            if (subtitle.isNotEmpty) Text(subtitle, style: TextStyle(fontSize: 12.5, color: AppColors.textMuted)),
           ],
         ),
       ),

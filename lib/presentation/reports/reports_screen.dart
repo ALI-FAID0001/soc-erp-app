@@ -123,7 +123,7 @@ class _SalaryTrendChart extends StatelessWidget {
                   sideTitles: SideTitles(
                     showTitles: true,
                     reservedSize: 44,
-                    getTitlesWidget: (value, meta) => Text(value >= 1000 ? "${(value / 1000).toStringAsFixed(1)}k" : value.toStringAsFixed(0), style: TextStyle(fontSize: 11, color: AppColors.textMuted)),
+                    getTitlesWidget: (value, meta) => Text(value >= 1000 ? "${(value / 1000).toStringAsFixed(1)}k" : value.toStringAsFixed(0), style: TextStyle(fontSize: 12, color: AppColors.textMuted)),
                   ),
                 ),
                 bottomTitles: AxisTitles(
@@ -132,7 +132,7 @@ class _SalaryTrendChart extends StatelessWidget {
                     getTitlesWidget: (value, meta) {
                       final i = value.toInt();
                       if (i < 0 || i >= history.length) return const SizedBox.shrink();
-                      return Padding(padding: const EdgeInsets.only(top: 6), child: Text("${history[i].month}/${history[i].year % 100}", style: TextStyle(fontSize: 11, color: AppColors.textMuted)));
+                      return Padding(padding: const EdgeInsets.only(top: 6), child: Text("${history[i].month}/${history[i].year % 100}", style: TextStyle(fontSize: 12, color: AppColors.textMuted)));
                     },
                   ),
                 ),

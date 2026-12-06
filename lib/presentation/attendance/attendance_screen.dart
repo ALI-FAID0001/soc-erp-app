@@ -372,7 +372,7 @@ class _AttendanceScreenState extends ConsumerState<AttendanceScreen> {
           const SizedBox(height: 10),
           Text(
             "حسابات تقديرية وفق منطق دليل المعدلات، وقد تختلف عن الكشف الرسمي. راجع اللوائح الداخلية قبل الاعتماد.".t,
-            style: TextStyle(color: AppColors.textMuted, fontSize: 11.5),
+            style: TextStyle(color: AppColors.textMuted, fontSize: 12.5),
           ),
         ],
       ),
@@ -383,7 +383,7 @@ class _AttendanceScreenState extends ConsumerState<AttendanceScreen> {
     final names = ["سبت".t, "أحد".t, "إثن".t, "ثلا".t, "أرب".t, "خمي".t, "جمع".t];
     return Row(
       children: names
-          .map((n) => Expanded(child: Center(child: Text(n, style: TextStyle(color: AppColors.textMuted, fontSize: 11.5)))))
+          .map((n) => Expanded(child: Center(child: Text(n, style: TextStyle(color: AppColors.textMuted, fontSize: 12.5)))))
           .toList(growable: false),
     );
   }
@@ -434,7 +434,7 @@ class _AttendanceScreenState extends ConsumerState<AttendanceScreen> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Text("$day", style: TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+            Text("$day", style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
             const SizedBox(height: 2),
             Text(
               r.label.isEmpty ? "·" : r.label,
@@ -494,7 +494,7 @@ class _Legend extends StatelessWidget {
         children: [
           Container(width: 10, height: 10, decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(3))),
           const SizedBox(width: 5),
-          Text(text, style: TextStyle(color: AppColors.textMuted, fontSize: 11.5)),
+          Text(text, style: TextStyle(color: AppColors.textMuted, fontSize: 12.5)),
         ],
       );
 }
