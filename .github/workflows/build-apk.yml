@@ -36,7 +36,7 @@ jobs:
           set -e
           mkdir -p /tmp/cairo
           curl -fL --retry 3 -o /tmp/cairo/var.ttf "https://github.com/google/fonts/raw/main/ofl/cairo/Cairo%5Bslnt%2Cwght%5D.ttf" || curl -fL --retry 3 -o /tmp/cairo/var.ttf "https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/cairo/Cairo%5Bslnt,wght%5D.ttf"
-          pip install fonttools
+          python3 -m pip install fonttools
           python3 tools/make_cairo_static.py /tmp/cairo/var.ttf assets/fonts
 
       - name: Install packages
@@ -88,7 +88,7 @@ jobs:
           set -e
           mkdir -p /tmp/cairo
           curl -fL --retry 3 -o /tmp/cairo/var.ttf "https://github.com/google/fonts/raw/main/ofl/cairo/Cairo%5Bslnt%2Cwght%5D.ttf" || curl -fL --retry 3 -o /tmp/cairo/var.ttf "https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/cairo/Cairo%5Bslnt,wght%5D.ttf"
-          pip install fonttools
+          python3 -m pip install fonttools
           python3 tools/make_cairo_static.py /tmp/cairo/var.ttf assets/fonts
       - run: flutter pub get
       - run: dart run build_runner build --delete-conflicting-outputs
