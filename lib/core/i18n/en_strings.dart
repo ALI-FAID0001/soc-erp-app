@@ -150,7 +150,7 @@ const Map<String, String> enStrings = {
   "جدول أيام الشهر (اضغط على اليوم لتحديد الرمز)": "Month days (tap a day to set its code)",
   "جمع": "Fri",
   "جميع الحسابات المعروضة هنا تتم محليًا على جهازك (أوفلاين) اعتمادًا على آخر بيانات وصلت من السيرفر.": "All calculations shown here are done locally on your device (offline) using the latest data received.",
-  "جميع الحقوق محفوظة لشركة سرت © 2024 S.O.C": "All rights reserved to Sirte Oil Company © S.O.C",
+  "جميع الحقوق محفوظة لـ مراد مفتاح السمين © 2026": "All rights reserved to Murad Miftah Al-Sumain © 2026",
   "حساب الحضور والغياب": "Attendance calculation",
   "حسابات تقديرية وفق منطق دليل المعدلات، وقد تختلف عن الكشف الرسمي. راجع اللوائح الداخلية قبل الاعتماد.": "Estimates based on the rates guide; they may differ from the official payslip. Check internal regulations before relying on them.",
   "حفظ": "Save",

@@ -240,7 +240,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     const Divider(height: 1),
                     _RowTile(titleAr: "الإصدار".t, trailing: Text("2.0.0")),
                     const Divider(height: 1),
-                    _RowTile(titleAr: "جميع الحقوق محفوظة لشركة سرت © 2024 S.O.C".t, trailing: SizedBox.shrink()),
+                    _RowTile(titleAr: "جميع الحقوق محفوظة لـ مراد مفتاح السمين © 2026".t, trailing: SizedBox.shrink()),
                   ],
                 ),
                 const SizedBox(height: 24),
