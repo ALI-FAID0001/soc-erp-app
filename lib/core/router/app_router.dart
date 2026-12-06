@@ -34,6 +34,15 @@ class AppRoutes {
   static const notifications = "/notifications";
 }
 
+/// انتقال تلاشٍ سريع بين تبويبات الشريط السفلي (أخف من الانزلاق الافتراضي).
+CustomTransitionPage<void> _fade(GoRouterState state, Widget child) => CustomTransitionPage<void>(
+      key: state.pageKey,
+      child: child,
+      transitionDuration: const Duration(milliseconds: 160),
+      reverseTransitionDuration: const Duration(milliseconds: 120),
+      transitionsBuilder: (context, animation, secondary, child) => FadeTransition(opacity: animation, child: child),
+    );
+
 final appRouterProvider = Provider<GoRouter>((ref) {
   // لا نعيد بناء الراوتر عند تغيّر حالة الدخول، بل نُبلغه فقط ليعيد تقييم التوجيه.
   final refresh = ValueNotifier<int>(0);
@@ -60,13 +69,13 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(path: AppRoutes.forgotPassword, builder: (context, state) => const ForgotPasswordScreen()),
       GoRoute(path: AppRoutes.register, builder: (context, state) => const EmployeeFormScreen(mode: EmployeeFormMode.register)),
       GoRoute(path: AppRoutes.editProfile, builder: (context, state) => const EmployeeFormScreen(mode: EmployeeFormMode.edit)),
-      GoRoute(path: AppRoutes.dashboard, builder: (context, state) => const DashboardScreen()),
-      GoRoute(path: AppRoutes.salary, builder: (context, state) => const SalaryDetailsScreen()),
-      GoRoute(path: AppRoutes.attendance, builder: (context, state) => const AttendanceScreen()),
+      GoRoute(path: AppRoutes.dashboard, pageBuilder: (context, state) => _fade(state, const DashboardScreen())),
+      GoRoute(path: AppRoutes.salary, pageBuilder: (context, state) => _fade(state, const SalaryDetailsScreen())),
+      GoRoute(path: AppRoutes.attendance, pageBuilder: (context, state) => _fade(state, const AttendanceScreen())),
       GoRoute(path: AppRoutes.deductions, builder: (context, state) => const DeductionsScreen()),
-      GoRoute(path: AppRoutes.reports, builder: (context, state) => const ReportsScreen()),
+      GoRoute(path: AppRoutes.reports, pageBuilder: (context, state) => _fade(state, const ReportsScreen())),
       GoRoute(path: AppRoutes.profile, builder: (context, state) => const ProfileScreen()),
-      GoRoute(path: AppRoutes.settings, builder: (context, state) => const SettingsScreen()),
+      GoRoute(path: AppRoutes.settings, pageBuilder: (context, state) => _fade(state, const SettingsScreen())),
       GoRoute(path: AppRoutes.notifications, builder: (context, state) => const NotificationsScreen()),
     ],
     errorBuilder: (context, state) => Scaffold(body: Center(child: Text("الصفحة غير موجودة".t))),

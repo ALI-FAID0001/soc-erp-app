@@ -76,7 +76,29 @@ class ServerApiService extends LocalApiService {
 
   // ---------- حسابات الخادم ----------
   @override
+  Map<String, dynamic>? _cache;
+  String? _cacheId;
+  DateTime _cacheAt = DateTime.fromMillisecondsSinceEpoch(0);
+
+  void _invalidate() => _cache = null;
+
+  Map<String, dynamic> _copy(Map<String, dynamic> m) => jsonDecode(jsonEncode(m)) as Map<String, dynamic>;
+
+  @override
   Future<Map<String, dynamic>?> loadAccount(String id) async {
+    if (_cache != null && _cacheId == id && DateTime.now().difference(_cacheAt) < const Duration(seconds: 30)) {
+      return _copy(_cache!);
+    }
+    final fresh = await _fetchAccount(id);
+    if (fresh != null) {
+      _cache = _copy(fresh);
+      _cacheId = id;
+      _cacheAt = DateTime.now();
+    }
+    return fresh;
+  }
+
+  Future<Map<String, dynamic>?> _fetchAccount(String id) async {
     try {
       final r = await _dio.get("/account");
       final acct = Map<String, dynamic>.from(r.data as Map);
@@ -101,6 +123,7 @@ class ServerApiService extends LocalApiService {
 
   @override
   Future<String> login(String employeeId, String password) => _call(() async {
+        _invalidate();
         final r = await _dio.post("/auth/login", data: {"employee_id": employeeId.trim(), "password": password});
         return r.data["token"] as String;
       });
@@ -126,11 +149,13 @@ class ServerApiService extends LocalApiService {
 
   @override
   Future<void> updateProfile(EmployeeModel profile) => _call(() async {
+        _invalidate();
         await _dio.put("/account/profile", data: {"profile": await _profileForServer(profile)});
       });
 
   @override
   Future<void> saveAttendance(String employeeId, {required int month, required int year, required AttendanceData data}) => _call(() async {
+        _invalidate();
         await _dio.put("/account/attendance", queryParameters: {"month": month, "year": year}, data: data.toJson());
       });
 }

@@ -31,14 +31,25 @@ class LocalApiService implements ApiService {
   // ---------- التخزين ----------
   String _key(String id) => "acct_${id.trim()}";
 
+  // نسخة في الذاكرة: قراءة التخزين الآمن (Keystore) بطيئة وتتكرر في كل شاشة.
+  final Map<String, String> _rawCache = {};
+
   Future<Map<String, dynamic>?> loadAccount(String id) async {
-    final raw = await SecureStorageService.readValue(_key(id));
-    if (raw == null) return null;
+    final k = _key(id);
+    var raw = _rawCache[k];
+    if (raw == null) {
+      raw = await SecureStorageService.readValue(k);
+      if (raw == null) return null;
+      _rawCache[k] = raw;
+    }
     return jsonDecode(raw) as Map<String, dynamic>;
   }
 
-  Future<void> saveAccount(String id, Map<String, dynamic> acct) =>
-      SecureStorageService.writeValue(_key(id), jsonEncode(acct));
+  Future<void> saveAccount(String id, Map<String, dynamic> acct) async {
+    final raw = jsonEncode(acct);
+    await SecureStorageService.writeValue(_key(id), raw);
+    _rawCache[_key(id)] = raw;
+  }
 
   static const int _pbkdf2Iterations = 60000;
 
@@ -164,6 +175,7 @@ class LocalApiService implements ApiService {
   @override
   Future<void> deleteAccount(String employeeId) async {
     if (isDemo(employeeId)) return;
+    _rawCache.remove(_key(employeeId));
     await SecureStorageService.deleteValue(_key(employeeId));
     await SecureStorageService.deleteValue(_lockKey(employeeId));
   }

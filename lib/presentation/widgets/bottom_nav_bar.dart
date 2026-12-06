@@ -1,5 +1,4 @@
 import "../../core/i18n/app_locale.dart";
-import "dart:ui" show ImageFilter;
 import "package:flutter/material.dart";
 import "package:go_router/go_router.dart";
 import "../../core/constants/app_colors.dart";
@@ -24,15 +23,14 @@ class AppBottomNavBar extends StatelessWidget {
       minimum: const EdgeInsets.fromLTRB(12, 0, 12, 10),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(28),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+        child: RepaintBoundary(
           child: Container(
             height: 68,
             decoration: BoxDecoration(
               gradient: const LinearGradient(
                 begin: Alignment.topRight,
                 end: Alignment.bottomLeft,
-                colors: [Color(0x40FFFFFF), Color(0x14789FFF)],
+                colors: [Color(0x66FFFFFF), Color(0x33789FFF)],
               ),
               borderRadius: BorderRadius.circular(28),
               border: Border.all(color: const Color(0x40FFFFFF)),

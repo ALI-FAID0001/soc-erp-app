@@ -12,6 +12,22 @@ class AppBackdrop extends StatelessWidget {
     return Stack(
       fit: StackFit.expand,
       children: [
+        RepaintBoundary(child: _Decor(dark: dark)),
+        child,
+      ],
+    );
+  }
+}
+
+class _Decor extends StatelessWidget {
+  const _Decor({required this.dark});
+  final bool dark;
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      fit: StackFit.expand,
+      children: [
         DecoratedBox(
           decoration: BoxDecoration(
             gradient: LinearGradient(
@@ -27,7 +43,6 @@ class AppBackdrop extends StatelessWidget {
         Positioned(top: -140, right: -110, child: _Blob(color: const Color(0xFF3FB6FF), size: 380, opacity: dark ? 0.38 : 0.35)),
         Positioned(top: 300, left: -170, child: _Blob(color: const Color(0xFF2F5BE8), size: 420, opacity: dark ? 0.34 : 0.22)),
         Positioned(bottom: -150, right: -100, child: _Blob(color: const Color(0xFFE0394A), size: 360, opacity: dark ? 0.20 : 0.14)),
-        child,
       ],
     );
   }

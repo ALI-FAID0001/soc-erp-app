@@ -57,7 +57,7 @@ final changePasswordUseCaseProvider = Provider<ChangePasswordUseCase>((ref) => C
 
 final exportPayslipPdfUseCaseProvider = Provider<ExportPayslipPdfUseCase>((ref) => ExportPayslipPdfUseCase());
 
-final syncStateProvider = FutureProvider.autoDispose<SyncResult>((ref) async {
+final syncStateProvider = FutureProvider<SyncResult>((ref) async {
   final employeeId = ref.watch(authProvider).employeeId;
   if (employeeId == null) return SyncResult.offlineUsingCache;
   final now = DateTime.now();
