@@ -278,4 +278,9 @@ const Map<String, String> enStrings = {
   "حذف الحساب وإنشاء حساب جديد": "Delete account and create a new one",
   "لا يمكن تغيير كلمة المرور المنسية من داخل التطبيق لأسباب أمنية.": "For security reasons a forgotten password cannot be changed from inside the app.",
   "تواصل مع مسؤول النظام في الشركة.": "Contact the system administrator at the company.",
+  "الحضور": "Attendance",
+  "الإجازة الحقلية": "Field leave",
+  "الإجازة السنوية": "Annual leave",
+  "حسب الأشهر المحفوظة": "Based on saved months",
+  "مستخدم هذه السنة: {0}": "Used this year: {0}",
 };

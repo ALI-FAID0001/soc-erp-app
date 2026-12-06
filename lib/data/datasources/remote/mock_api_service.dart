@@ -1,4 +1,5 @@
 import "../../models/employee_model.dart";
+import "../../models/leave_balance.dart";
 import "../../models/salary_model.dart";
 import "../../models/calendar_notification_models.dart";
 import "../../../domain/attendance/attendance_data.dart";
@@ -32,6 +33,9 @@ class MockApiService implements ApiService {
       throw Exception("401 Unauthorized: wrong current password");
     }
   }
+
+  @override
+  Future<LeaveBalance> fetchLeaveBalance(String employeeId) async => const LeaveBalance(fieldBalance: 0, annualTotal: 30, annualUsed: 0);
 
   @override
   Future<EmployeeModel> fetchEmployeeProfile(String employeeId) async {

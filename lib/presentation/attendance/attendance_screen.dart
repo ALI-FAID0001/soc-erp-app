@@ -9,6 +9,7 @@ import "../../data/models/employee_model.dart";
 import "../../domain/attendance/attendance_calculator.dart";
 import "../../domain/attendance/attendance_data.dart";
 import "../providers/auth_provider.dart";
+import "../widgets/bottom_nav_bar.dart";
 import "../providers/data_providers.dart";
 
 /// شاشة حساب أيام الحضور والغياب والساعات الإضافية والراتب.
@@ -244,8 +245,8 @@ class _AttendanceScreenState extends ConsumerState<AttendanceScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text("حساب الحضور والغياب".t),
-        actions: [IconButton(tooltip: "دليل المعدلات".t, icon: const Icon(Icons.menu_book_outlined), onPressed: () => context.push(AppRoutes.ratesGuide))],
       ),
+      bottomNavigationBar: const AppBottomNavBar(currentIndex: 2),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
         children: [

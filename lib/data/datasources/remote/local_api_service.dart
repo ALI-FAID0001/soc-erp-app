@@ -9,6 +9,7 @@ import "../../../domain/attendance/attendance_calculator.dart";
 import "../../../domain/attendance/attendance_data.dart";
 import "../../models/calendar_notification_models.dart";
 import "../../models/employee_model.dart";
+import "../../models/leave_balance.dart";
 import "../../models/salary_model.dart";
 import "api_service.dart";
 import "mock_api_service.dart";
@@ -222,6 +223,28 @@ class LocalApiService implements ApiService {
     await saveAccount(employeeId, acct);
   }
 
+  @override
+  Future<LeaveBalance> fetchLeaveBalance(String employeeId) async {
+    if (isDemo(employeeId)) return _demo.fetchLeaveBalance(employeeId);
+    final acct = await _require(employeeId);
+    final p = _profileOf(acct);
+    final year = DateTime.now().year;
+    var field = 0;
+    var annualUsed = 0;
+    (acct["months"] as Map<String, dynamic>).forEach((key, raw) {
+      final parts = key.split("-");
+      final y = int.tryParse(parts[0]);
+      final m = parts.length > 1 ? int.tryParse(parts[1]) : null;
+      if (y == null || m == null) return;
+      final data = AttendanceData.fromJson(raw as Map<String, dynamic>);
+      if (data.entries.values.every((e) => e.code == DayCode.none)) return; // شهر بلا إدخال
+      final s = _calc.calculate(_inputFor(p, m, y, data)).summary;
+      field += s.fieldLeaveChange;
+      if (y == year) annualUsed += s.annualLeaveUsed;
+    });
+    return LeaveBalance(fieldBalance: field, annualTotal: p.annualLeaveDays, annualUsed: annualUsed);
+  }
+
   // ---------- الراتب ----------
   @override
   Future<String> getPayrollVersion(String employeeId) async {
@@ -232,8 +255,8 @@ class LocalApiService implements ApiService {
 
   static double _yearsOfService(DateTime join, DateTime at) => at.difference(join).inDays / 365.25;
 
-  SalaryModel _compute(EmployeeModel p, String version, int month, int year, AttendanceData data) {
-    final input = AttendanceInput(
+  AttendanceInput _inputFor(EmployeeModel p, int month, int year, AttendanceData data) {
+    return AttendanceInput(
       year: year,
       month: month,
       site: p.siteType == "port" ? SiteType.port : SiteType.field,
@@ -250,6 +273,10 @@ class LocalApiService implements ApiService {
       marital: _marital(p.maritalStatus),
       dailyAreaOverride: p.areaAllowance,
     );
+  }
+
+  SalaryModel _compute(EmployeeModel p, String version, int month, int year, AttendanceData data) {
+    final input = _inputFor(p, month, year, data);
     final r = _calc.calculate(input);
     final pay = r.pay;
     final s = r.summary;

@@ -236,8 +236,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 _SectionCard(
                   titleAr: "حول التطبيق".t,
                   children: [
-                    _RowTile(titleAr: "دليل المعدلات".t, trailing: Icon(Icons.chevron_left, color: AppColors.textMuted), onTap: () => context.push(AppRoutes.ratesGuide)),
-                    const Divider(height: 1),
                     _RowTile(titleAr: "تعديل الملف الشخصي".t, trailing: Icon(Icons.chevron_left, color: AppColors.textMuted), onTap: () => context.push(AppRoutes.editProfile)),
                     const Divider(height: 1),
                     _RowTile(titleAr: "الإصدار".t, trailing: Text("2.0.0")),

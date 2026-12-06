@@ -1,4 +1,5 @@
 import "../../models/employee_model.dart";
+import "../../models/leave_balance.dart";
 import "../../models/salary_model.dart";
 import "../../models/calendar_notification_models.dart";
 import "../../../domain/attendance/attendance_data.dart";
@@ -25,6 +26,8 @@ abstract class ApiService {
   Future<void> saveAttendance(String employeeId, {required int month, required int year, required AttendanceData data});
 
   Future<EmployeeModel> fetchEmployeeProfile(String employeeId);
+
+  Future<LeaveBalance> fetchLeaveBalance(String employeeId);
 
   Future<String> getPayrollVersion(String employeeId);
 

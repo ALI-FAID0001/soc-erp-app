@@ -7,10 +7,8 @@ import "../../presentation/auth/splash_screen.dart";
 import "../../presentation/auth/login_screen.dart";
 import "../../presentation/auth/forgot_password_screen.dart";
 import "../../presentation/profile/employee_form_screen.dart";
-import "../../presentation/guide/rates_guide_screen.dart";
 import "../../presentation/dashboard/dashboard_screen.dart";
 import "../../presentation/salary/salary_details_screen.dart";
-import "../../presentation/calendar/calendar_screen.dart";
 import "../../presentation/attendance/attendance_screen.dart";
 import "../../presentation/deductions/deductions_screen.dart";
 import "../../presentation/reports/reports_screen.dart";
@@ -26,10 +24,8 @@ class AppRoutes {
   static const forgotPassword = "/forgot-password";
   static const register = "/register";
   static const editProfile = "/profile/edit";
-  static const ratesGuide = "/rates-guide";
   static const dashboard = "/dashboard";
   static const salary = "/salary";
-  static const calendar = "/calendar";
   static const attendance = "/attendance";
   static const deductions = "/deductions";
   static const reports = "/reports";
@@ -64,10 +60,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(path: AppRoutes.forgotPassword, builder: (context, state) => const ForgotPasswordScreen()),
       GoRoute(path: AppRoutes.register, builder: (context, state) => const EmployeeFormScreen(mode: EmployeeFormMode.register)),
       GoRoute(path: AppRoutes.editProfile, builder: (context, state) => const EmployeeFormScreen(mode: EmployeeFormMode.edit)),
-      GoRoute(path: AppRoutes.ratesGuide, builder: (context, state) => const RatesGuideScreen()),
       GoRoute(path: AppRoutes.dashboard, builder: (context, state) => const DashboardScreen()),
       GoRoute(path: AppRoutes.salary, builder: (context, state) => const SalaryDetailsScreen()),
-      GoRoute(path: AppRoutes.calendar, builder: (context, state) => const CalendarScreen()),
       GoRoute(path: AppRoutes.attendance, builder: (context, state) => const AttendanceScreen()),
       GoRoute(path: AppRoutes.deductions, builder: (context, state) => const DeductionsScreen()),
       GoRoute(path: AppRoutes.reports, builder: (context, state) => const ReportsScreen()),

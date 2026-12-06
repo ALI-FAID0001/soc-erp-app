@@ -11,7 +11,6 @@ class QuickActionsGrid extends StatelessWidget {
   Widget build(BuildContext context) {
     final actions = [
       _Action("الرواتب".t, "Salaries", Icons.account_balance_wallet_outlined, AppRoutes.salary),
-      _Action("التقويم".t, "Calendar", Icons.calendar_today_outlined, AppRoutes.calendar),
       _Action("الحضور والغياب".t, "Attendance", Icons.event_available_outlined, AppRoutes.attendance),
       _Action("الاستقطاعات".t, "Deductions", Icons.assignment_outlined, AppRoutes.deductions),
       _Action("التقارير".t, "Reports", Icons.bar_chart_outlined, AppRoutes.reports),

@@ -3,6 +3,7 @@ import "package:flutter/material.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:go_router/go_router.dart";
 import "../widgets/user_avatar.dart";
+import "widgets/leave_balance_card.dart";
 
 import "../../core/constants/app_colors.dart";
 import "../../core/database/app_database.dart";
@@ -80,6 +81,8 @@ class DashboardScreen extends ConsumerWidget {
             const SalaryDonutCard(),
             const SizedBox(height: 16),
             const StatRow(),
+            const SizedBox(height: 12),
+            const LeaveBalanceCard(),
             const SizedBox(height: 16),
             const QuickActionsGrid(),
             const SizedBox(height: 16),

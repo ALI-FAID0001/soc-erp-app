@@ -13,7 +13,7 @@ class AppBottomNavBar extends StatelessWidget {
   static List<_NavItem> get _items => [
     _NavItem(icon: Icons.home_rounded, labelAr: "الرئيسية".t, route: AppRoutes.dashboard),
     _NavItem(icon: Icons.account_balance_wallet_rounded, labelAr: "الراتب".t, route: AppRoutes.salary),
-    _NavItem(icon: Icons.calendar_month_rounded, labelAr: "التقويم".t, route: AppRoutes.calendar),
+    _NavItem(icon: Icons.event_available_rounded, labelAr: "الحضور".t, route: AppRoutes.attendance),
     _NavItem(icon: Icons.bar_chart_rounded, labelAr: "التقارير".t, route: AppRoutes.reports),
     _NavItem(icon: Icons.tune_rounded, labelAr: "الإعدادات".t, route: AppRoutes.settings),
   ];
