@@ -48,7 +48,7 @@ class ExportPayslipPdfUseCase {
   /// خط عربي مضمّن في التطبيق (يُنزَّل أثناء البناء). إن لم يوجد نستخدم الخط الافتراضي.
   Future<pw.Font?> _loadArabicFont() async {
     try {
-      final data = await rootBundle.load("assets/fonts/Cairo.ttf");
+      final data = await rootBundle.load("assets/fonts/Cairo-Regular.ttf");
       return pw.Font.ttf(data);
     } catch (_) {
       return null;

@@ -31,10 +31,13 @@ jobs:
           flutter create --platforms=android --org com.sirteoil --project-name soc_erp_app .
           python3 tools/prepare_android.py
 
-      - name: Download Arabic font for PDF
+      - name: Prepare Cairo fonts (bundled, no runtime download)
         run: |
-          mkdir -p assets/fonts
-          curl -fL --retry 3 -o assets/fonts/Cairo.ttf "https://github.com/google/fonts/raw/main/ofl/cairo/Cairo%5Bslnt%2Cwght%5D.ttf" || echo "تعذر تنزيل الخط، سيُستخدم الخط الافتراضي في ملف PDF"
+          set -e
+          mkdir -p /tmp/cairo
+          curl -fL --retry 3 -o /tmp/cairo/var.ttf "https://github.com/google/fonts/raw/main/ofl/cairo/Cairo%5Bslnt%2Cwght%5D.ttf" || curl -fL --retry 3 -o /tmp/cairo/var.ttf "https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/cairo/Cairo%5Bslnt,wght%5D.ttf"
+          pip install fonttools
+          python3 tools/make_cairo_static.py /tmp/cairo/var.ttf assets/fonts
 
       - name: Install packages
         run: flutter pub get
@@ -80,6 +83,13 @@ jobs:
           rm -rf test
           flutter create --platforms=ios --org com.sirteoil --project-name soc_erp_app .
           python3 tools/prepare_ios.py
+      - name: Prepare Cairo fonts
+        run: |
+          set -e
+          mkdir -p /tmp/cairo
+          curl -fL --retry 3 -o /tmp/cairo/var.ttf "https://github.com/google/fonts/raw/main/ofl/cairo/Cairo%5Bslnt%2Cwght%5D.ttf" || curl -fL --retry 3 -o /tmp/cairo/var.ttf "https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/cairo/Cairo%5Bslnt,wght%5D.ttf"
+          pip install fonttools
+          python3 tools/make_cairo_static.py /tmp/cairo/var.ttf assets/fonts
       - run: flutter pub get
       - run: dart run build_runner build --delete-conflicting-outputs
       - run: dart run flutter_launcher_icons -f tools/icons_ios.yaml

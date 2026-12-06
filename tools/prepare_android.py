@@ -23,6 +23,9 @@ if "android:allowBackup" in text:
     text = re.sub(r'android:allowBackup="[^"]*"', 'android:allowBackup="false"', text, count=1)
 else:
     text = text.replace("<application", '<application android:allowBackup="false"', 1)
+# تعطيل Impeller: يتعثر على بعض أجهزة هواوي، والمحرك التقليدي (Skia) أكثر استقرارًا هناك.
+if "EnableImpeller" not in text:
+    text = re.sub(r"(<application[^>]*>)", r'\1\n        <meta-data android:name="io.flutter.embedding.android.EnableImpeller" android:value="false"/>', text, count=1)
 manifest.write_text(text, encoding="utf-8")
 
 # 2) الحد الأدنى لإصدار أندرويد (التخزين الآمن والبصمة تحتاج 23)
