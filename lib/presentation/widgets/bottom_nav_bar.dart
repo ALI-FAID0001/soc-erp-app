@@ -4,7 +4,7 @@ import "package:go_router/go_router.dart";
 import "../../core/constants/app_colors.dart";
 import "../../core/router/app_router.dart";
 
-/// شريط تنقل عائم بتصميم زجاجي؛ العنصر النشط يظهر داخل كبسولة زرقاء.
+/// شريط تنقل مسطح بخط رفيع علوي؛ العنصر النشط داخل كبسولة فاتحة.
 class AppBottomNavBar extends StatelessWidget {
   const AppBottomNavBar({super.key, required this.currentIndex});
   final int currentIndex;
@@ -19,37 +19,29 @@ class AppBottomNavBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
-      minimum: const EdgeInsets.fromLTRB(12, 0, 12, 10),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(28),
-        child: RepaintBoundary(
-          child: Container(
-            height: 68,
-            decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                begin: Alignment.topRight,
-                end: Alignment.bottomLeft,
-                colors: [Color(0x66FFFFFF), Color(0x33789FFF)],
-              ),
-              borderRadius: BorderRadius.circular(28),
-              border: Border.all(color: const Color(0x40FFFFFF)),
-            ),
-            child: Row(
-              children: [
-                for (int i = 0; i < _items.length; i++)
-                  Expanded(
-                    child: _NavButton(
-                      item: _items[i],
-                      selected: i == currentIndex,
-                      onTap: () {
-                        if (i == currentIndex) return;
-                        context.go(_items[i].route);
-                      },
-                    ),
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: AppColors.background,
+        border: Border(top: BorderSide(color: AppColors.divider)),
+      ),
+      child: SafeArea(
+        top: false,
+        child: SizedBox(
+          height: 66,
+          child: Row(
+            children: [
+              for (int i = 0; i < _items.length; i++)
+                Expanded(
+                  child: _NavButton(
+                    item: _items[i],
+                    selected: i == currentIndex,
+                    onTap: () {
+                      if (i == currentIndex) return;
+                      context.go(_items[i].route);
+                    },
                   ),
-              ],
-            ),
+                ),
+            ],
           ),
         ),
       ),
@@ -72,29 +64,26 @@ class _NavButton extends StatelessWidget {
       child: InkWell(
         borderRadius: BorderRadius.circular(22),
         onTap: onTap,
-        child: Center(
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 220),
-            curve: Curves.easeOut,
-            padding: EdgeInsets.symmetric(horizontal: selected ? 12 : 8, vertical: 8),
-            decoration: BoxDecoration(
-              gradient: selected ? AppColors.buttonGradient : null,
-              borderRadius: BorderRadius.circular(20),
-              boxShadow: selected ? const [BoxShadow(color: Color(0x663B6BFF), blurRadius: 14, offset: Offset(0, 6), spreadRadius: -4)] : null,
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            AnimatedContainer(
+              duration: const Duration(milliseconds: 160),
+              curve: Curves.easeOut,
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 3),
+              decoration: BoxDecoration(
+                color: selected ? AppColors.primaryTint : Colors.transparent,
+                borderRadius: BorderRadius.circular(999),
+              ),
+              child: Icon(item.icon, size: 22, color: selected ? AppColors.primary : AppColors.textMuted),
             ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(item.icon, size: 22, color: selected ? Colors.white : AppColors.textMuted),
-                const SizedBox(height: 2),
-                Text(
-                  item.labelAr,
-                  maxLines: 1,
-                  style: TextStyle(fontSize: 12.5, fontWeight: selected ? FontWeight.w700 : FontWeight.w500, color: selected ? Colors.white : AppColors.textMuted),
-                ),
-              ],
+            const SizedBox(height: 2),
+            Text(
+              item.labelAr,
+              maxLines: 1,
+              style: TextStyle(fontSize: 13, fontWeight: selected ? FontWeight.w800 : FontWeight.w600, color: selected ? AppColors.primary : AppColors.textMuted),
             ),
-          ),
+          ],
         ),
       ),
     );

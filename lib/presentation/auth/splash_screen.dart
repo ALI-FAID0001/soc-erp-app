@@ -74,7 +74,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
               height: 240,
               decoration: const BoxDecoration(
                 shape: BoxShape.circle,
-                gradient: RadialGradient(colors: [Color(0x732F5BE8), Color(0x00070F2B)]),
+                gradient: RadialGradient(colors: [Color(0x1A2A7F93), Color(0x002A7F93)]),
               ),
             ),
           ),
@@ -86,7 +86,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
               height: 220,
               decoration: const BoxDecoration(
                 shape: BoxShape.circle,
-                gradient: RadialGradient(colors: [Color(0x591B3FB0), Color(0x00070F2B)]),
+                gradient: RadialGradient(colors: [Color(0x1A2A7F93), Color(0x002A7F93)]),
               ),
             ),
           ),

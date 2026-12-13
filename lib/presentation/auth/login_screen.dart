@@ -140,7 +140,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               height: 260,
               decoration: const BoxDecoration(
                 shape: BoxShape.circle,
-                gradient: RadialGradient(colors: [Color(0x662F5BE8), Color(0x00070F2B)]),
+                gradient: RadialGradient(colors: [Color(0x1A2A7F93), Color(0x002A7F93)]),
               ),
             ),
           ),
@@ -191,7 +191,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     decoration: BoxDecoration(
                       gradient: AppColors.buttonGradient,
                       borderRadius: BorderRadius.circular(99),
-                      boxShadow: const [BoxShadow(color: Color(0x663B6BFF), blurRadius: 24, offset: Offset(0, 10), spreadRadius: -8)],
+                      
                     ),
                     child: ElevatedButton(
                       style: ElevatedButton.styleFrom(backgroundColor: Colors.transparent, shadowColor: Colors.transparent),

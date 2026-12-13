@@ -14,7 +14,6 @@ import "../../domain/usecases/sync_payroll_usecase.dart";
 import "../widgets/bottom_nav_bar.dart";
 import "../widgets/offline_sync_badge.dart";
 import "widgets/net_salary_banner.dart";
-import "widgets/salary_donut.dart";
 import "widgets/dual_calendar_card.dart";
 import "widgets/stat_row.dart";
 import "widgets/quick_actions_grid.dart";
@@ -77,8 +76,6 @@ class DashboardScreen extends ConsumerWidget {
             const DualCalendarCard(),
             const SizedBox(height: 16),
             const NetSalaryBanner(),
-            const SizedBox(height: 16),
-            const SalaryDonutCard(),
             const SizedBox(height: 16),
             const StatRow(),
             const SizedBox(height: 12),
