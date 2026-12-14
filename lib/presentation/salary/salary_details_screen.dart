@@ -75,7 +75,7 @@ class _SalaryDetailsScreenState extends ConsumerState<SalaryDetailsScreen> with 
         title: Text("تفاصيل الراتب".t),
         bottom: TabBar(
           controller: _tabController,
-          indicatorColor: AppColors.primaryBlueLight,
+          indicatorColor: AppColors.primary,
           labelColor: AppColors.textPrimary,
           unselectedLabelColor: AppColors.textMuted,
           tabs: [Tab(text: "الإجمالي\nSummary".t), Tab(text: "الإيرادات\nEarnings".t), Tab(text: "الاستقطاعات\nDeductions".t)],
@@ -137,16 +137,17 @@ class _SummaryTab extends ConsumerWidget {
         _AmountRow(labelAr: "الراتب الأساسي".t, labelEn: "Basic Salary", value: salary.basicSalary),
         _AmountRow(labelAr: "علاوة المنطقة".t, labelEn: "Area Allowance", value: salary.areaAllowance),
         _AmountRow(labelAr: "علاوات أخرى".t, labelEn: "Other Allowances", value: salary.otherAllowances),
-        const Divider(height: 32),
+        const SizedBox(height: 8),
+        const _DoubleRule(),
         _AmountRow(labelAr: "إجمالي الاستقطاعات".t, labelEn: "Total Deductions", value: salary.totalDeductions, isNegative: true),
         const SizedBox(height: 20),
         Container(
           width: double.infinity,
           padding: const EdgeInsets.all(18),
-          decoration: BoxDecoration(gradient: AppColors.heroGradient, borderRadius: BorderRadius.circular(20)),
+          decoration: BoxDecoration(color: AppColors.primary, borderRadius: BorderRadius.circular(22)),
           child: Column(
             children: [
-              Text("الصافي النهائي\nNet Salary".t, textAlign: TextAlign.center, style: const TextStyle(fontSize: 12, color: Color(0xCCFFFFFF))),
+              Text("الصافي النهائي\nNet Salary".t, textAlign: TextAlign.center, style: TextStyle(fontSize: 13, color: AppColors.onPrimary)),
               const SizedBox(height: 6),
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -154,12 +155,12 @@ class _SummaryTab extends ConsumerWidget {
                   Text(hidden ? "•••••• د.ل".t : "{0} د.ل".tf([salary.netSalary.toStringAsFixed(3)]), textDirection: TextDirection.ltr, style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w800, color: Colors.white)),
                   IconButton(
                     visualDensity: VisualDensity.compact,
-                    icon: Icon(hidden ? Icons.visibility_off_outlined : Icons.visibility_outlined, color: Colors.white),
+                    icon: Icon(hidden ? Icons.visibility_off_outlined : Icons.visibility_outlined, color: AppColors.onPrimary),
                     onPressed: () => ref.read(balanceHiddenProvider.notifier).state = !hidden,
                   ),
                 ],
               ),
-              const Text("LYD", style: TextStyle(fontSize: 12.5, color: Color(0xCCFFFFFF))),
+              Text("LYD", style: TextStyle(fontSize: 13, color: AppColors.onPrimary)),
             ],
           ),
         ),
@@ -180,7 +181,8 @@ class _EarningsTab extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       children: [
         ...items.map((e) => _AmountRow(labelAr: AppLocale.pick(e.labelAr, e.labelEn), labelEn: e.labelEn, value: e.amount)),
-        const Divider(height: 32),
+        const SizedBox(height: 8),
+        const _DoubleRule(),
         _AmountRow(labelAr: "الإجمالي".t, labelEn: "Total Earnings", value: total, bold: true),
       ],
     );
@@ -204,7 +206,8 @@ class _DeductionsTab extends StatelessWidget {
               value: d.amount,
               isNegative: true,
             )),
-        const Divider(height: 32),
+        const SizedBox(height: 8),
+        const _DoubleRule(),
         _AmountRow(labelAr: "إجمالي الاستقطاعات".t, labelEn: "Total Deductions", value: total, bold: true, isNegative: true),
       ],
     );
@@ -236,9 +239,25 @@ class _AmountRow extends StatelessWidget {
               ],
             ),
           ),
-          Text("{0} د.ل".tf([value.toStringAsFixed(3)]), style: TextStyle(fontSize: 14, fontWeight: bold ? FontWeight.w800 : FontWeight.w600, color: color)),
+          Text("{0} د.ل".tf([value.toStringAsFixed(3)]), style: TextStyle(fontSize: 14, fontWeight: bold ? FontWeight.w800 : FontWeight.w600, color: color, fontFeatures: const [FontFeature.tabularFigures()])),
         ],
       ),
+    );
+  }
+}
+
+/// خط مزدوج كما في دفتر الحسابات قبل سطر الإجمالي.
+class _DoubleRule extends StatelessWidget {
+  const _DoubleRule();
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Container(height: 1, color: AppColors.textPrimary),
+        const SizedBox(height: 3),
+        Container(height: 1, color: AppColors.textPrimary),
+      ],
     );
   }
 }

@@ -67,7 +67,7 @@ class ProfileScreen extends ConsumerWidget {
                       const SizedBox(height: 10),
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-                        decoration: BoxDecoration(color: AppColors.surfaceLight, borderRadius: BorderRadius.circular(20)),
+                        decoration: BoxDecoration(color: AppColors.surfaceLight, borderRadius: BorderRadius.circular(14)),
                         child: Text("رقم الموظف : {0}".tf([employee.employeeId]), style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
                       ),
                     ],

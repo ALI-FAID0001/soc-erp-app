@@ -409,23 +409,23 @@ class _AttendanceScreenState extends ConsumerState<AttendanceScreen> {
   Widget _dayCell(DayResult r) {
     final day = r.date.day;
     final holiday = _holidays.contains(day);
-    Color fill = AppColors.surfaceLight.withOpacity(0.45);
+    Color fill = AppColors.surface;
     if (r.code == DayCode.c || r.code == DayCode.v) {
-      fill = AppColors.leaveDot.withOpacity(0.28);
+      fill = AppColors.leaveDot.withOpacity(0.25);
     } else if (r.rate == Rate.r150) {
-      fill = AppColors.primaryBlue.withOpacity(0.55);
+      fill = AppColors.primary.withOpacity(0.22);
     } else if (r.rate == Rate.r200) {
-      fill = AppColors.sirteRed.withOpacity(0.55);
+      fill = AppColors.sirteRed.withOpacity(0.30);
     } else if (r.isWorkDay) {
       fill = AppColors.successGreen.withOpacity(0.30);
     }
     return InkWell(
-      borderRadius: BorderRadius.circular(10),
+      borderRadius: BorderRadius.circular(8),
       onTap: () => _editDay(day),
       child: Container(
         decoration: BoxDecoration(
           color: fill,
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(8),
           border: Border.all(
             color: r.goldFrame ? AppColors.goldFlame : (holiday ? AppColors.sirteRed : AppColors.cardBorder),
             width: r.goldFrame ? 2 : 1,
@@ -450,7 +450,7 @@ class _AttendanceScreenState extends ConsumerState<AttendanceScreen> {
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
           color: AppColors.surface,
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(14),
           border: Border.all(color: AppColors.cardBorder),
         ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children),
