@@ -246,8 +246,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 const SizedBox(height: 24),
                 SizedBox(
                   width: double.infinity,
-                  child: ElevatedButton.icon(
-                    style: ElevatedButton.styleFrom(backgroundColor: AppColors.dangerRedDark),
+                  child: OutlinedButton.icon(
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: AppColors.dangerRed,
+                      side: const BorderSide(color: AppColors.dangerRed),
+                      minimumSize: const Size.fromHeight(52),
+                      shape: const StadiumBorder(),
+                      textStyle: const TextStyle(fontFamily: "Cairo", fontSize: 15, fontWeight: FontWeight.w700),
+                    ),
                     onPressed: _showLogoutConfirmDialog,
                     icon: const Icon(Icons.logout),
                     label: Text("تسجيل الخروج".t),
@@ -274,7 +280,7 @@ class _SectionCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Padding(padding: const EdgeInsets.fromLTRB(12, 10, 12, 4), child: Text(titleAr, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.textSecondary))),
+            Padding(padding: const EdgeInsets.fromLTRB(12, 10, 12, 4), child: Text(titleAr, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.primary))),
             ...children,
           ],
         ),
@@ -312,11 +318,11 @@ class _ChoiceChipButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(8),
+      borderRadius: BorderRadius.circular(999),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-        decoration: BoxDecoration(color: selected ? AppColors.primaryBlue : AppColors.surfaceLight, borderRadius: BorderRadius.circular(8)),
-        child: Text(label, style: TextStyle(fontSize: 12, fontWeight: selected ? FontWeight.w700 : FontWeight.w400, color: disabled ? AppColors.textMuted : (selected ? Colors.white : AppColors.textSecondary))),
+        decoration: BoxDecoration(color: selected ? AppColors.primary : Colors.transparent, border: Border.all(color: selected ? AppColors.primary : AppColors.divider), borderRadius: BorderRadius.circular(999)),
+        child: Text(label, style: TextStyle(fontSize: 13, fontWeight: selected ? FontWeight.w700 : FontWeight.w400, color: disabled ? AppColors.textMuted : (selected ? AppColors.onPrimary : AppColors.textSecondary))),
       ),
     );
   }

@@ -101,20 +101,17 @@ class _SalaryTrendChart extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final spots = <FlSpot>[for (int i = 0; i < history.length; i++) FlSpot(i.toDouble(), history[i].netSalary)];
     final maxY = history.map((e) => e.netSalary).reduce((a, b) => a > b ? a : b);
-    final minY = history.map((e) => e.netSalary).reduce((a, b) => a < b ? a : b);
-    final padding = (maxY - minY).abs() * 0.2 + 100;
 
     return Card(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(8, 16, 16, 8),
         child: SizedBox(
           height: 200,
-          child: LineChart(
-            LineChartData(
-              minY: (minY - padding).clamp(0, double.infinity),
-              maxY: maxY + padding,
+          child: BarChart(
+            BarChartData(
+              maxY: maxY * 1.1,
+              barTouchData: BarTouchData(enabled: false),
               gridData: const FlGridData(drawVerticalLine: false),
               titlesData: FlTitlesData(
                 topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
@@ -138,8 +135,16 @@ class _SalaryTrendChart extends StatelessWidget {
                 ),
               ),
               borderData: FlBorderData(show: false),
-              lineBarsData: [
-                LineChartBarData(spots: spots, isCurved: true, color: AppColors.successGreen, barWidth: 3, dotData: const FlDotData(show: true), belowBarData: BarAreaData(show: true, color: AppColors.successGreen.withOpacity(0.15))),
+              barGroups: [
+                for (int i = 0; i < history.length; i++)
+                  BarChartGroupData(x: i, barRods: [
+                    BarChartRodData(
+                      toY: history[i].netSalary,
+                      width: 14,
+                      color: i == history.length - 1 ? AppColors.primary : AppColors.primaryTint,
+                      borderRadius: const BorderRadius.vertical(top: Radius.circular(4)),
+                    ),
+                  ]),
               ],
             ),
           ),
@@ -153,7 +158,7 @@ class _DeductionsPieChart extends StatelessWidget {
   const _DeductionsPieChart({required this.deductions});
   final List<DeductionItem> deductions;
 
-  static const _palette = [AppColors.primaryBlueLight, AppColors.tDaysDot, AppColors.leaveDot, AppColors.holidayDot, AppColors.dangerRed];
+  static const _palette = [AppColors.primaryBlue, AppColors.holidayDot, AppColors.sirteRed, AppColors.successGreen, AppColors.primaryBlueLight];
 
   @override
   Widget build(BuildContext context) {
